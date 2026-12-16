@@ -758,7 +758,19 @@ body{position:fixed;inset:0;width:100%;min-height:0!important;display:flex;flex-
 #hdr{flex:none;position:relative!important}
 main#view{flex:1 1 auto;min-height:0;width:100%;max-width:none;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
 main#view:has(.hub){overflow:hidden}
+.lots{grid-auto-columns:138px!important;gap:10px!important;padding-bottom:4px!important}
+.lot{padding:6px!important;gap:6px!important}
+.lot .dig{transform:scale(.8);transform-origin:center;margin:-4px 0}
+.lp{font-size:12px;padding:5px 6px!important}
+.lp .pr2{display:flex!important;align-items:center;gap:4px;padding:3px 0!important;min-height:0!important;font-size:11.5px;white-space:nowrap}
+.lp .pr2 span{flex:none;font-size:11.5px!important;line-height:1.2}
+.lp .pr2 svg{display:none!important}
+.lp .pr2 b{font-size:13px!important;margin-left:auto!important;flex:none}
 }
+.mhd{position:sticky;top:-16px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-16px -16px 8px;padding:12px 14px 10px 16px;background:#0f141c;border-bottom:1px solid #1e2734;border-radius:16px 16px 0 0}
+.mhd h3{margin:0!important}
+.mhx{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:10px;background:#1a2230;border:1px solid #2a3547;color:#fff;font-size:20px;line-height:1}
+
 /* auction search (ahs) */
 .ahs{max-width:640px!important;padding:0!important;border-radius:16px!important;overflow:hidden;background:#0f141c!important;border:1px solid #263043!important}
 .ahs .ah-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 10px 18px;border-bottom:1px solid #1e2734}
@@ -885,9 +897,9 @@ const DB=(()=>{let sd=20261216;const rn=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(
   const u=rn(),ovr=u<.35?52+Math.floor(rn()*14):u<.67?66+Math.floor(rn()*9):u<.91?75+Math.floor(rn()*9):u<.985?84+Math.floor(rn()*4):84+Math.floor(rn()*4);
   let num;do num=1+Math.floor(rn()*99);while(nums.has(num));nums.add(num);out.push({pid:id++,n:nm,pos:p,ovr,t:ti,num})}});
  const LG=[[37,90],[163,91],[288,93]];LG.forEach(([k,o])=>{const d=out.find(x=>x.pid>=k&&!['K','P','OT','OG','C'].includes(x.pos));d.ovr=o});
- const CP=['QB','HB','WR','MLB','DE','CB','S','TE'],uniq=()=>{let nm;do nm=pk(F2)+' '+pk(L2);while(used.has(nm));used.add(nm);return nm};
+ const CP=['QB','OT','WR','MLB','DE','CB','S','TE'],uniq=()=>{let nm;do nm=pk(F2)+' '+pk(L2);while(used.has(nm));used.add(nm);return nm};
  TM.forEach((t,ti)=>out.push({pid:1000+ti,n:uniq(),pos:CP[ti],ovr:89,t:ti,num:1+Math.floor(rn()*99),cap:1}));
- out.push({pid:1100,n:uniq(),pos:'QB',ovr:95,t:3,num:1,cap:1,master:1});return out})();
+ out.push({pid:1100,n:uniq(),pos:'HB',ovr:95,t:3,num:22,cap:1,master:1});return out})();
 const DBM=new Map(DB.map(d=>[d.pid,d]));
 const mk=(pos,ovr,t,leg)=>{if(!leg)ovr=Math.min(ovr,88);const POOL=DB.filter(d=>!d.cap&&(leg||d.ovr<90)),T=tier(ovr);let L=POOL.filter(d=>(!pos||d.pos===pos)&&(t==null||d.t===t)&&tier(d.ovr)===T);if(!L.length)L=POOL.filter(d=>(!pos||d.pos===pos)&&(t==null||d.t===t));if(!L.length)L=POOL;
  const best=Math.min(...L.map(d=>Math.abs(d.ovr-ovr))),C=L.filter(d=>Math.abs(d.ovr-ovr)<=best+2),d=pick(C);return {id:S.nid++,pid:d.pid,n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num}};
@@ -901,7 +913,7 @@ function fresh(){S={coins:2500,cash:50,stam:20,last:Date.now(),xp:0,cards:[],lu:
  for(let i=0;i<5;i++)S.cards.push(mk(null,ri(42,55)));
  S.ah=genAH();fix()}
 function fix(){const d={cash:50,snd:true,day:'',streak:0,items:{},evd:'',evp:{},evw:{},buys:{d:'',c:{}},setd:{},mk2:[],myA:[],unop:[]};for(const k in d)if(S[k]===undefined||S[k]===null)S[k]=d[k];if(S.my&&S.my.length){S.my.forEach(l=>S.cards.push(l.c));S.my=[]}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cards&&d.lu)S=d}catch(e){}if(!S)fresh();fix();if(!S.dev999){S.coins=999999999;S.cash=999999;S.dev999=1}S.cards.forEach(c=>{const d=c.pid&&DBM.get(c.pid);if(d){Object.assign(c,{n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num});if(d.cap)c.cap=1;else delete c.cap}});if(S.eco!==2){S.ah=genAH();S.mk2=[];S.eco=2}if(!(S.mk2||[]).some(l=>l&&!l.mine))search();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cards&&d.lu)S=d}catch(e){}if(!S)fresh();fix();if(!S.dev999){S.coins=999999999;S.cash=999999;S.dev999=1}S.cards.forEach(c=>{const d=c.pid&&DBM.get(c.pid);if(d){Object.assign(c,{n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num});if(d.cap)c.cap=1;else delete c.cap}});if(S.eco!==2){S.ah=genAH();S.mk2=[];S.eco=2}if(!(S.mk2||[]).some(l=>l&&!l.mine))search();try{for(const g of ['off','def','spec'])S.lu[g]=S.lu[g].map((id,i)=>{const c=byId(id);return c&&SL[g][i]&&!SL[g][i].p.includes(c.pos)?null:id})}catch(e){}
 if(!S.dbv){S.cards.forEach(c=>{if(c.pid)return;const n=mk(c.pos,c.ovr,null);S.nid--;Object.assign(c,{pid:n.pid,n:n.n,pos:n.pos,ovr:n.ovr,t:n.t,num:n.num})});S.dbv=1}if(S.stam>maxS())S.stam=maxS()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const byId=id=>S.cards.find(c=>c.id===id);
@@ -910,7 +922,7 @@ function gr(g){const a=S.lu[g].map(id=>(byId(id)||{ovr:40}).ovr);return Math.rou
 const team=()=>Math.round(gr('off')*.4+gr('def')*.4+gr('spec')*.2);
 const lvl=()=>Math.floor(S.xp/600)+1;
 const maxS=()=>Math.min(40,19+lvl());
-const bst=c=>[0,1,1,2,3][ti(c.ovr)];
+const bst=c=>c.ovr>=90?3:0;
 const boost=()=>Math.min(50,[...new Set([...S.lu.off,...S.lu.def,...S.lu.spec])].reduce((a,id)=>a+(byId(id)?bst(byId(id)):0),0));
 function regen(){const now=Date.now(),mx=maxS();if(S.stam>=mx){S.last=now;return}const n=Math.floor((now-S.last)/PER);if(n>0){S.stam=Math.min(mx,S.stam+n);S.last+=n*PER}
  if(S.evd!==dkey()){S.evd=dkey();S.evp={};S.evw={}}
@@ -976,7 +988,7 @@ function art(c){const t=TM[c.t],sk=SKIN[c.id%SKIN.length],id='g'+c.id;
 <path d="M37 42H63M38 49H62M50 42V57M41 42V54M59 42V54" stroke="#c8cdd2" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="30.5" cy="40" r="2.2" fill="#1c1f23"/><circle cx="69.5" cy="40" r="2.2" fill="#1c1f23"/>
 <ellipse cx="40" cy="25" rx="7" ry="4" fill="#fff" opacity=".35" transform="rotate(-30 40 25)"/></svg>`}
 function card(c,st=''){const [f,...l]=c.n.split(' '),T=tier(c.ovr),b=bst(c),k=ti(c.ovr);
- return `<div class="cw"${st}><div class="cd ${T}"><div class="pt">${art(c)}</div>${c.cap?'<div class="capb">C</div>':`<div class="sh">${SHIELD(TM[c.t].c)}</div>`}<div class="ov"><b>${c.ovr}</b><span>${c.pos}</span></div>${c.cap?'<div class="bs">Captain · team boost</div>':b?`<div class="bs">+${b}% coins +${b}% XP</div>`:''}<div class="nb"><span class="fn">${esc(f)}</span><span class="ln">${esc(l.join(' '))}</span></div><div class="tq">${'<i></i>'.repeat(Math.max(1,Math.min(3,k)))}</div></div></div>`}
+ return `<div class="cw"${st}><div class="cd ${T}"><div class="pt">${art(c)}</div>${c.cap?'<div class="capb">C</div>':`<div class="sh">${SHIELD(TM[c.t].c)}</div>`}<div class="ov"><b>${c.ovr}</b><span>${c.pos}</span></div>${capAt(c)?`<div class="bs">+5 ${capAt(c).toUpperCase()}${b?` · +${b}% COINS/XP`:''}</div>`:b?`<div class="bs">+${b}% coins +${b}% XP</div>`:''}<div class="nb"><span class="fn">${esc(f)}</span><span class="ln">${esc(l.join(' '))}</span></div><div class="tq">${'<i></i>'.repeat(Math.max(1,Math.min(3,k)))}</div></div></div>`}
 function packArt(it){const T=it.tier,tc={Bronze:'#c07a42',Silver:'#c9d0d7',Gold:'#f0b92a',Elite:'#e0262c',Legend:'#a46af5'}[T];const word=it.n.replace(/ pack| bundle/i,'').toUpperCase();
  const one=(x,y,s,lab)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-38" y="-52" width="76" height="104" rx="6" fill="url(#pf${it.k})" stroke="#e8edf1" stroke-width="2"/><rect x="-32" y="-46" width="64" height="66" rx="3" fill="#1c2026"/><circle cx="0" cy="-14" r="26" fill="${tc}" opacity=".35"/>
 <path d="M-24 20Q-22 2 -10 -2L10 -2Q22 2 24 20Z" fill="${tc}"/><circle cx="0" cy="-16" r="11" fill="${tc}"/><path d="M-10 -2L-24 -28M10 -2L24 -28" stroke="${tc}" stroke-width="7" stroke-linecap="round"/>
@@ -1093,7 +1105,7 @@ auction:()=>{let h=`<div class="tabs" role="tablist"><button class="${ahTab==='b
  if(ahTab==='buy')h+=`<div class="grid">${S.ah.map((l,i)=>`<div class="ci">${card(l.c)}<div class="pr">${I.coin}${fmt(l.p)}</div><div class="fv">${l.p<fair(l.c.ovr)?'<b style="color:var(--grn)">Bargain</b> · ':''}Value ${fmt(fair(l.c.ovr))}</div><button class="pri" data-a="ahbuy" data-i="${i}" ${S.coins<l.p?'disabled':''}>Buy now</button></div>`).join('')}</div>`;
  else h+=S.my.length?`<div class="grid">${S.my.map(l=>`<div class="ci">${card(l.c)}<div class="pr">${I.coin}${fmt(l.p)}</div><div class="fv">Ends in ~${Math.max(1,Math.ceil((l.end-Date.now())/60000))} min</div></div>`).join('')}</div>`:'<p class="note">Nothing listed. List a player from My team › Players.</p>';
  return h}};
-function lineupV(){const b=boost();return `<div class="lbar panel"><div class="badge" style="height:58px">${SHIELD('#1f4f9a')}<b>${team()}</b></div><div><div class="boost">Team boost +${b}% coins · +${b}% XP</div><div style="font-size:15px;color:#8d99a8">Every Silver+ starter adds a boost to event and season rewards.</div></div><button class="pri" data-a="auto">Best lineup</button><div class="rt"><div><b>${gr('off')}</b>Offense</div><div><b>${gr('def')}</b>Defense</div><div><b>${gr('spec')}</b>Special</div></div></div>
+function lineupV(){const b=boost();return `<div class="lbar panel"><div class="badge" style="height:58px">${SHIELD('#1f4f9a')}<b>${team()}</b></div><div><div class="boost">Team boost +${b}% coins · +${b}% XP</div><div style="font-size:15px;color:#8d99a8">Legend starters add a boost to event and season rewards.</div></div><button class="pri" data-a="auto">Best lineup</button><div class="rt"><div><b>${gr('off')}</b>Offense</div><div><b>${gr('def')}</b>Defense</div><div><b>${gr('spec')}</b>Special</div></div></div>
 <div class="tabs">${['off','def','spec'].map(g=>`<button class="${lg===g?'on':''}" data-a="lg" data-g="${g}">${GN[g]}</button>`).join('')}</div>
 <div class="fw"><div class="fld">${SL[lg].map((s,i)=>{const c=byId(S.lu[lg][i]);return `<div class="sp" style="left:${s.x}%;top:${s.y}%" data-a="slot" data-g="${lg}" data-i="${i}" tabindex="0" aria-label="${s.l} slot">${s.f?`<div class="fx">${s.f}</div>`:''}${c?card(c):`<div class="cw"><div class="cd empty">${s.l}</div></div>`}</div>`}).join('')}</div></div>
 <p class="hint">Tap a card to swap it. Turn your phone sideways to see the whole field.</p>`}
@@ -1203,7 +1215,7 @@ function redeem(s){const st=setStat(s);if(!st.ok)return;
  closeM();save();
  if(w.pl){const c=mk(w.pos?pick(w.pos):null,ri(w.pl[0],w.pl[1]),w.team);S.cards.push(c);save();openCards(s.n+' reward',[c])}else{sfx('coin');draw()}
  if(w.coins||w.cash)toast(`+${[w.coins?fmt(w.coins)+' coins':'',w.cash?w.cash+' cash':''].filter(Boolean).join(' and ')}`)}
-const HELP={season:'Play a 14-week season. Each game is four possessions: you call plays on offense and defense. Wins pay more as the season goes on.',sets:'Sets let you trade bench players and collectibles for better rewards. Upgrade sets can be repeated. Live event sets reset weekly or monthly.',team:'Set your starters. Every Silver or better starter adds a coins and XP boost to your rewards. Best lineup fills each slot with your highest rated player.',store:'Buy packs with coins or cash. Tap the i on a pack to see what is inside. Packs with a limit reset at midnight.',auction:'Buy players from other managers or list your own for 5 minutes. Players priced near their value sell fastest. Sales pay out minus a 10% tax.'};
+const HELP={season:'Play a 14-week season. Each game is four possessions: you call plays on offense and defense. Wins pay more as the season goes on.',sets:'Sets let you trade bench players and collectibles for better rewards. Upgrade sets can be repeated. Live event sets reset weekly or monthly.',team:'Set your starters. Legend starters add a coins and XP boost to your rewards. Best lineup fills each slot with your highest rated player.',store:'Buy packs with coins or cash. Tap the i on a pack to see what is inside. Packs with a limit reset at midnight.',auction:'Buy players from other managers or list your own for 5 minutes. Players priced near their value sell fastest. Sales pay out minus a 10% tax.'};
 const A={
 go:d=>{cur=d.v;selEv=null;draw();fitUI();$('#view').scrollTop=0;scrollTo(0,0)},
 catmore:()=>{CF.n+=60;const g=$('#catg');if(g)g.innerHTML=catGrid();return},
@@ -1268,10 +1280,12 @@ const PG=p=>({QB:'QB',HB:'HB',WR:'WR',TE:'TE',OT:'OL',OG:'OL',C:'OL',DE:'DL',DT:
 const SKL={QB:['Throw power','Throw acc short','Throw acc mid','Throw acc deep'],HB:['Elusiveness','Ball carrier vision','Juke move','Carrying'],WR:['Catching','Route running','Release','Spectacular catch'],TE:['Catching','Route running','Run block','Release'],OL:['Run block','Pass block','Impact block','Run block power'],DL:['Power move','Finesse move','Block shedding','Tackle'],LB:['Tackle','Pursuit','Play recognition','Hit power'],CB:['Man coverage','Zone coverage','Press','Play recognition'],S:['Zone coverage','Man coverage','Tackle','Play recognition'],K:['Kick power','Kick accuracy','Composure','Clutch']};
 const PHY={QB:[-8,-15,-10,-8,5],HB:[6,-8,6,6,-2],WR:[8,-18,6,7,-2],TE:[-2,0,-5,-2,0],OL:[-30,10,-25,-25,0],DL:[-15,10,-15,-10,-2],LB:[-4,2,-4,-3,2],CB:[8,-15,5,7,0],S:[4,-6,2,4,2],K:[-25,-20,-20,-20,0]};
 const PHN=['Speed','Strength','Agility','Acceleration','Awareness'];
+const CAPB={QB:'Throw acc deep',OT:'Pass block',WR:'Route running',DE:'Strength',CB:'Acceleration',MLB:'Hit power',S:'Awareness',TE:'Run block'};
+const capAt=c=>!c||!c.cap?null:c.pid===1100?'Speed':c.ovr<90?CAPB[c.pos]:null;
 function attrs(c){const g=PG(c.pos),rn=srand((c.pid?c.pid*104729:c.id*7919)+c.ovr*31),cl=v=>Math.max(25,Math.min(99,Math.round(v)));
- return [...PHN.map((n,i)=>[n,cl(c.ovr+PHY[g][i]+rn()*12-6)]),...SKL[g].map(n=>[n,cl(c.ovr+rn()*10-4)])]}
+ const cb=capAt(c);return [...PHN.map((n,i)=>[n,cl(c.ovr+PHY[g][i]+rn()*12-6)]),...SKL[g].map(n=>[n,cl(c.ovr+rn()*10-4)])].map(([n,v])=>[n,n===cb?v+5:v])}
 function attrTable(c,vs){const a=attrs(c),b=vs?attrs(vs):null;
- return `<div class="att">${a.map(([n,v],i)=>{const d=b&&b[i]?v-b[i][1]:0;return `<div><b class="${d>0?'up':d<0?'dn':''}">${v}</b>${n}</div>`}).join('')}</div>`}
+ const cb=capAt(c);return `<div class="att">${a.map(([n,v],i)=>{const d=b&&b[i]?v-b[i][1]:0;return `<div><b class="${d>0?'up':d<0?'dn':''}">${v}</b>${n}${n===cb?' <span style="color:#4ade80;font-weight:700">(+5)</span>':''}</div>`}).join('')}</div>`}
 const capBonus=g=>{let b=0;S.lu[g].forEach(id=>{const c=byId(id);if(c&&c.cap)b+=Math.min(5,S.lu[g].filter(x=>x!==id&&byId(x)&&byId(x).t===c.t).length)});return b};
 const fitsSlot=(s,c)=>s.p.includes(c.pos);
 const canUp=(g,i)=>{const cur=byId(S.lu[g][i]);return S.cards.some(x=>!inLU(x.id)&&fitsSlot(SL[g][i],x)&&x.ovr>(cur?cur.ovr:0))};
@@ -1378,7 +1392,7 @@ function search(){AF={...AF0,...AF};const keep=S.mk2.filter(l=>l.mine),P=afPool(
 function sortL(L){return L.slice().sort(AF.sort==='end'?(a,b)=>a.end-b.end:AF.sort==='low'?(a,b)=>a.buy-b.buy:(a,b)=>b.c.ovr-a.c.ovr)}
 const DIG=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return `<div class="dig"><span>${String(h).padStart(2,'0')}<small>Hour</small></span>:<span>${String(m).padStart(2,'0')}<small>Min</small></span>:<span>${String(x).padStart(2,'0')}<small>Sec</small></span></div>`};
 function lot(l,kind){return `<div class="lot ${l.me?'win':''} ${l.mine&&!l.me&&kind==='bids'?'lost':''}" data-a="${kind==='mine'?'':'bidopen'}" data-id="${l.id}" tabindex="0" role="button">${card(l.c)}<div class="lp"><div class="dt" data-end="${l.end}">${DIG(l.end-Date.now())}</div>
-<div class="pr2"><span>Start price</span>${I.coin}<b>${fmt(l.st)}</b></div><div class="pr2"><span>Current bid</span>${I.coin}<b>${l.bid?fmt(l.bid):'--'}</b></div><div class="pr2"><span>Buy now</span>${I.coin}<b>${fmt(l.buy)}</b></div>${kind==='bids'?`<div class="st2 ${l.me?'ok':'no'}">${l.me?'Winning':'Outbid'}</div>`:kind==='mine'?`<div class="st2">${l.bids} bid${l.bids===1?'':'s'}</div>`:''}</div></div>`}
+<div class="pr2"><span>Start</span>${I.coin}<b>${fmt(l.st)}</b></div><div class="pr2"><span>Top bid</span>${I.coin}<b>${l.bid?fmt(l.bid):'--'}</b></div><div class="pr2"><span>Buy now</span>${I.coin}<b>${fmt(l.buy)}</b></div>${kind==='bids'?`<div class="st2 ${l.me?'ok':'no'}">${l.me?'Winning':'Outbid'}</div>`:kind==='mine'?`<div class="st2">${l.bids} bid${l.bids===1?'':'s'}</div>`:''}</div></div>`}
 V.auction=()=>{const T=[['res','Search results'],['mine',`My auctions (${S.myA.length})`],['bids',`My bids (${S.mk2.filter(l=>l.mine).length})`]];
  const L=ahTab2==='res'?sortL(S.mk2.filter(l=>!l.mine||l.me)):ahTab2==='bids'?sortL(S.mk2.filter(l=>l.mine)):S.myA;
  return `<div class="ahtop"><button class="db" data-a="ahsearch">Search</button><button class="db" data-a="ahsell">Sell</button><div class="chip cnc">${I.coin.replace('<svg','<svg class="ico"')}<div><div class="lb">Coins</div><div class="v">${fmt(S.coins)}</div></div></div></div>
@@ -1407,8 +1421,8 @@ function ahTick2(){let ch=false;const now=Date.now();
   if(aiBid(l,true))ch=true;return true});
  return ch}
 function sellDraw(){if(!SELL.id){const L=S.cards.filter(c=>!inLU(c.id)).sort((a,b)=>b.ovr-a.ovr);
-  modal(`<div class="box dkb"><h3>Sell a player</h3><p class="info2">Pick a bench player to list. Starters can't be sold.</p><div class="grid" style="margin-top:10px">${L.map(c=>`<div class="ci" data-a="sellpick" data-id="${c.id}" tabindex="0" role="button" style="cursor:pointer">${card(c)}</div>`).join('')||'<p class="note">No bench players.</p>'}</div><div class="acts"><button class="dark" data-a="close">Cancel</button></div></div>`);return}
- const c=byId(SELL.id);modal(`<div class="box dkb"><h3>List ${esc(c.n)}</h3><div class="lst"><div style="width:150px">${card(c)}</div><div style="flex:1;min-width:220px"><p class="info2">Value about ${fmt(fair(c.ovr))} coins. ${tier(c.ovr)} players list between ${fmt(band(c.ovr)[0])} and ${fmt(band(c.ovr)[1])}. A start price below value draws more bids. Sales pay out minus a 10% tax.</p>
+  modal(`<div class="box dkb"><div class="mhd"><h3>Sell a player</h3><button class="mhx" data-a="close" aria-label="Close">✕</button></div><p class="info2">Pick a bench player to list. Starters can't be sold.</p><div class="grid" style="margin-top:10px">${L.map(c=>`<div class="ci" data-a="sellpick" data-id="${c.id}" tabindex="0" role="button" style="cursor:pointer">${card(c)}</div>`).join('')||'<p class="note">No bench players.</p>'}</div><div class="acts"><button class="dark" data-a="close">Cancel</button></div></div>`);return}
+ const c=byId(SELL.id);modal(`<div class="box dkb"><div class="mhd"><h3>List ${esc(c.n)}</h3><button class="mhx" data-a="close" aria-label="Close">✕</button></div><div class="lst"><div style="width:150px">${card(c)}</div><div style="flex:1;min-width:220px"><p class="info2">Value about ${fmt(fair(c.ovr))} coins. ${tier(c.ovr)} players list between ${fmt(band(c.ovr)[0])} and ${fmt(band(c.ovr)[1])}. A start price below value draws more bids. Sales pay out minus a 10% tax.</p>
 ${[['st','Start price'],['buy','Buy now']].map(([k,n])=>`<div class="sba"><div>${n}</div><div class="stp"><button class="db" data-a="sellstep" data-k="${k}" data-d="-1" aria-label="Lower">−</button><b>${fmt(SELL[k])}</b><button class="db" data-a="sellstep" data-k="${k}" data-d="1" aria-label="Raise">+</button></div></div>`).join('')}
 <div class="sba"><div>Duration</div><div class="durs">${[[5,'5 min'],[30,'30 min'],[60,'1 hour']].map(([m,t])=>`<button class="db ${SELL.dur===m?'on':''}" data-a="selldur" data-m="${m}">${t}</button>`).join('')}</div></div></div></div>
 <div class="acts"><button class="pri" data-a="selldo">List player</button><button class="dark" data-a="close">Cancel</button></div></div>`)}
