@@ -2148,13 +2148,17 @@ async function pull(){const a=getA(),r=await fetch(DOC(a.uid),{headers:{Authoriz
 let busy=false,dirty=false,last=0;
 let lastErr='';
 async function push1(keep){const a=getA();if(!a)return false;const j=localStorage.getItem(KEY)||JSON.stringify(S);
- const body=JSON.stringify({fields:{data:{stringValue:await zip(j)},t:{integerValue:String(Date.now())},name:{stringValue:a.name}}});
+ if(isFresh(j)&&a.prog){const c=await pull();if(c&&!isFresh(c.json)){takeCloud(c,a.uid);toast('Restored your team from the cloud');setTimeout(()=>location.reload(),600);return true}}
+ const ts=Date.now(),body=JSON.stringify({fields:{data:{stringValue:await zip(j)},t:{integerValue:String(ts)},name:{stringValue:a.name}}});
  const r=await fetch(DOC(a.uid),{method:'PATCH',keepalive:!!keep&&body.length<60000,cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body});
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('save '+r.status+(m?' '+m:''))}last=Date.now();const b=getA();if(b){b.synced=last;setA(b)}return true}
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('save '+r.status+(m?' '+m:''))}last=Date.now();const b=getA();if(b){b.synced=ts;if(!isFresh(j)){b.prog=1;localStorage.removeItem('gg-reset')}setA(b)}localStorage.setItem('gg-lo',a.uid);return true}
 async function push(keep){if(!getA())return false;while(busy)await new Promise(r=>setTimeout(r,150));busy=true;dirty=false;
  try{for(let i=0;i<3;i++){try{await push1(keep&&i===0);lastErr='';return true}catch(e){lastErr=e.message||String(e);if(/save 4(0[013])/.test(lastErr)&&i>0)break;await new Promise(r=>setTimeout(r,600*(i+1)))}}dirty=true;return false}finally{busy=false}}
 addEventListener('online',()=>{if(enabled&&dirty&&getA())push()});
-window.ggCloud=()=>{if(!enabled||!getA())return;dirty=true};
+window.ggCloud=()=>{if(!enabled||!getA())return;dirty=true;localStorage.setItem('gg-lt',Date.now())};
+const localT=()=>+(localStorage.getItem('gg-lt')||0);
+const isFresh=j=>{if(localStorage.getItem('gg-reset'))return false;try{const d=typeof j==='string'?JSON.parse(j):j;return !d||(!d.xp&&!Object.keys(d.setd||{}).length&&(d.cards||[]).length<=60)}catch(e){return true}};
+function takeCloud(cloud,uid){const a0=getA();if(a0&&!isFresh(cloud.json)){a0.prog=1;setA(a0)}localStorage.setItem(KEY,cloud.json);localStorage.setItem('gg-lt',cloud.t);localStorage.setItem('gg-lo',uid);const b=getA();if(b){b.synced=cloud.t;setA(b)}}
 setInterval(()=>{if(enabled&&dirty&&!busy&&getA()&&navigator.onLine!==false&&Date.now()-last>20000)push()},5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&enabled&&dirty&&getA())push(true)});
 
@@ -2198,14 +2202,15 @@ ${offline?'<button type="button" class="alt" data-off="1">Play offline for now</
   try{const j=await idt(mode==='up'?'signUp':'signInWithPassword',{email:em(u),password:p,returnSecureToken:true});
    setA({uid:j.localId,name:u,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000});
    const cloud=mode==='up'?null:await pull();
-   if(cloud){localStorage.setItem(KEY,cloud.json);m.textContent='Loading your team…';setTimeout(()=>location.reload(),300);return}
+   const mine=localStorage.getItem('gg-lo')===j.localId&&localStorage.getItem(KEY);
+   if(cloud&&(!(mine&&localT()>cloud.t)||(isFresh(localStorage.getItem(KEY))&&!isFresh(cloud.json)))){takeCloud(cloud,j.localId);m.textContent='Loading your team…';setTimeout(()=>location.reload(),300);return}
    await push();el.remove();toast(mode==='up'?`Account created. Welcome, ${u}!`:`Signed in as ${u}`);if(typeof draw==='function')draw()}
   catch(err){setA(null);g.disabled=false;m.style.color='#ff7a7a';m.textContent=err.message==='Failed to fetch'?"Can't reach the server. Check your internet.":err.message}};
  setTimeout(()=>{const i=el.querySelector('#auU');if(i&&!i.value&&matchMedia('(hover:hover)').matches)i.focus()},50)}
 
 /* settings hooks */
 window.ggAcct=()=>{if(!enabled)return '';const a=getA();
- return `<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Account<br><span style="font-size:15px;color:#8d99a8">${a?`Signed in as <b style="color:#fff">${esc(a.name)}</b>. Progress saves online automatically.`:'Not signed in.'}</span></div>${a?'<button data-a="acSync">Save now</button><button data-a="acOut">Sign out</button>':'<button class="blue" data-a="acIn">Sign in</button>'}</div>`};
+ return `<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Account<br><span style="font-size:15px;color:#8d99a8">${a?`Signed in as <b style="color:#fff">${esc(a.name)}</b>. Progress saves online automatically.${a.synced?' Last online save: '+new Date(a.synced).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':''}`:'Not signed in.'}</span></div>${a?'<button data-a="acSync">Save now</button><button data-a="acOut">Sign out</button>':'<button class="blue" data-a="acIn">Sign in</button>'}</div>`};
 Object.assign(A,{
  acIn:()=>{closeM();mode='in';gate('',true)},
  acSync:async()=>{save();toast('Saving…');const ok=await push();toast(ok?'Saved online':navigator.onLine===false?"You're offline. It will save when you're back online.":"Couldn't save ("+lastErr.slice(0,60)+"). Will retry.")},
@@ -2213,10 +2218,15 @@ Object.assign(A,{
   setA(null);localStorage.removeItem(KEY);location.reload()}
 });
 
+{const _dr=A.doreset;A.doreset=()=>{const a=getA();if(a){a.prog=0;setA(a)}localStorage.setItem('gg-reset','1');_dr();save();if(enabled&&getA())push()}}
 /* start */
 if(enabled){const a=getA();
  if(!a)gate('',false);
- else (async()=>{try{await token()}catch(e){if(e.message==='session'){setA(null);gate('Please sign in again.',false)}}})();
+ else (async()=>{try{await token();if(!localStorage.getItem('gg-lo'))localStorage.setItem('gg-lo',a.uid);
+  const cloud=await pull();const syn=(getA()||{}).synced||0,lt=localT();
+  if(cloud&&((isFresh(localStorage.getItem(KEY))&&!isFresh(cloud.json))||(cloud.t>syn+1000&&!(lt>syn+1000&&lt>cloud.t)))){takeCloud(cloud,a.uid);toast('Loaded your latest save from the cloud');setTimeout(()=>location.reload(),600)}
+  else if(!cloud||lt>((cloud&&cloud.t)||0))push()}
+ catch(e){if(e.message==='session'){setA(null);gate('Please sign in again.',false)}}})();
 }
 })();
 
