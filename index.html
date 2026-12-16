@@ -795,6 +795,12 @@ main#view:has(.hub){overflow:hidden}
 .ahs .ah-f{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 14px 14px}
 .ahs .ah-f button{height:46px;min-height:0;border-radius:12px;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.06em}
 .ahs .ah-go{background:linear-gradient(180deg,#ff8a3d,#e8601c)!important;border:0!important;color:#fff!important;box-shadow:0 6px 18px rgba(232,96,28,.35)}
+
+/* bigger tap targets: back + close */
+.tb .back{width:58px!important;min-width:58px!important;height:46px!important;min-height:46px!important;font-size:26px!important;position:relative;touch-action:manipulation}
+.tb .back::before{content:"";position:absolute;inset:-12px -14px -12px -14px}
+.mhx,.ahs .ah-x{width:48px!important;height:48px!important;font-size:22px!important;position:relative}
+.mhx::before,.ahs .ah-x::before{content:"";position:absolute;inset:-10px}
 </style></head><body>
 <header id="hdr"></header>
 <main id="view"></main>
@@ -915,7 +921,7 @@ function fresh(){S={coins:2500,cash:50,stam:20,last:Date.now(),xp:0,cards:[],lu:
 function fix(){const d={cash:50,snd:true,day:'',streak:0,items:{},evd:'',evp:{},evw:{},buys:{d:'',c:{}},setd:{},mk2:[],myA:[],unop:[]};for(const k in d)if(S[k]===undefined||S[k]===null)S[k]=d[k];if(S.my&&S.my.length){S.my.forEach(l=>S.cards.push(l.c));S.my=[]}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cards&&d.lu)S=d}catch(e){}if(!S)fresh();fix();if(!S.dev999){S.coins=999999999;S.cash=999999;S.dev999=1}S.cards.forEach(c=>{const d=c.pid&&DBM.get(c.pid);if(d){Object.assign(c,{n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num});if(d.cap)c.cap=1;else delete c.cap}});if(S.eco!==2){S.ah=genAH();S.mk2=[];S.eco=2}if(!(S.mk2||[]).some(l=>l&&!l.mine))search();try{for(const g of ['off','def','spec'])S.lu[g]=S.lu[g].map((id,i)=>{const c=byId(id);return c&&SL[g][i]&&!SL[g][i].p.includes(c.pos)?null:id})}catch(e){}
 if(!S.dbv){S.cards.forEach(c=>{if(c.pid)return;const n=mk(c.pos,c.ovr,null);S.nid--;Object.assign(c,{pid:n.pid,n:n.n,pos:n.pos,ovr:n.ovr,t:n.t,num:n.num})});S.dbv=1}if(S.stam>maxS())S.stam=maxS()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.ggCloud)ggCloud()}
 const byId=id=>S.cards.find(c=>c.id===id);
 const inLU=id=>S.lu.off.includes(id)||S.lu.def.includes(id)||S.lu.spec.includes(id);
 function gr(g){const a=S.lu[g].map(id=>(byId(id)||{ovr:40}).ovr);return Math.round(a.reduce((x,y)=>x+y,0)/a.length)+capBonus(g)}
@@ -1232,7 +1238,7 @@ nextev:()=>{const i=EV.findIndex(e=>!evDone(e));selEv=i<0?0:i;sfx('tap');draw();
 help:()=>modal(`<div class="box panel"><h3>${TTL[cur]}</h3><p style="font-size:19px">${HELP[cur]||''}</p><div class="acts"><button class="pri" data-a="close">Got it</button></div></div>`),
 mail:()=>{const can=S.day!==dkey(),nx=S.day===dkey(-1)?S.streak+1:1;
  modal(`<div class="box dkb"><h3>Inbox</h3>${can?`<div class="mail panel">${I.coin.replace('<svg','<svg width="44" height="44"')}<div class="t"><h3>Daily bonus · day ${nx}</h3><div>+${fmt(dAmt(nx))} coins, +5 cash and full stamina. Come back tomorrow to grow your streak.</div></div><button class="pri" data-a="daily">Claim</button></div>`:''}${S.season.wk>=WEEKS?`<div class="mail panel">${I.trophy.replace('<svg','<svg width="44" height="44"')}<div class="t"><h3>Season complete</h3><div>Your ${S.season.w}–${S.season.l} season bonus is waiting.</div></div><button class="pri" data-a="go" data-v="season">View</button></div>`:''}${!mailN()?'<p class="info2" style="font-size:18px">No new messages. Your next daily bonus arrives at midnight.</p>':''}<div class="acts"><button class="dark" data-a="close">Close</button></div></div>`)},
-settings:()=>modal(`<div class="box panel"><h3>Settings</h3><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Sound effects</div><button class="${S.snd?'blue':''}" data-a="snd">${S.snd?'On':'Off'}</button></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Move your save<br><span style="font-size:15px;color:#8d99a8">Copy a save code here, paste it in the other copy of the game.</span></div><div style="display:flex;gap:8px"><button data-a="svExp">Copy code</button><button data-a="svImp">Paste code</button></div></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Reset save<br><span style="font-size:15px;color:#8d99a8">Wipes players, coins and progress.</span></div><button data-a="reset">Reset</button></div><p style="font-size:15px;color:#8d99a8">Fan-made and inspired by 2015–16 era mobile football card games. Not affiliated with any league or publisher; every team and player is made up. Progress saves on this device only. Use Move your save to carry it to the Home Screen app.</p><div class="acts"><button class="pri" data-a="close">Done</button></div></div>`),
+settings:()=>modal(`<div class="box panel"><h3>Settings</h3>${window.ggAcct?ggAcct():''}<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Sound effects</div><button class="${S.snd?'blue':''}" data-a="snd">${S.snd?'On':'Off'}</button></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Move your save<br><span style="font-size:15px;color:#8d99a8">Copy a save code here, paste it in the other copy of the game.</span></div><div style="display:flex;gap:8px"><button data-a="svExp">Copy code</button><button data-a="svImp">Paste code</button></div></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Reset save<br><span style="font-size:15px;color:#8d99a8">Wipes players, coins and progress.</span></div><button data-a="reset">Reset</button></div><p style="font-size:15px;color:#8d99a8">Fan-made and inspired by 2015–16 era mobile football card games. Not affiliated with any league or publisher; every team and player is made up. Progress saves on this device, and online when you're signed in to an account.</p><div class="acts"><button class="pri" data-a="close">Done</button></div></div>`),
 snd:()=>{S.snd=!S.snd;save();A.settings();sfx('tap')},
 daily:()=>{if(S.day===dkey())return;S.streak=S.day===dkey(-1)?S.streak+1:1;S.day=dkey();const a=dAmt(S.streak);S.coins+=a;S.cash+=5;S.stam=Math.max(S.stam,maxS());sfx('coin');buzz(60);toast(`Day ${S.streak} bonus: +${fmt(a)} coins, +5 cash, full stamina`);closeM();draw()},
 ev:d=>{const e=EV[+d.i];if(S.stam<e.s)return;if(S.stam>=maxS())S.last=Date.now();S.stam-=e.s;hdr();startMatch({kind:'ev',ev:+d.i,title:e.n,oo:e.o,seq:[e.m],yl:e.yl,lim:e.lim,fg:e.fg?1:0,opp:EV.indexOf(e)%TM.length})},
@@ -2113,6 +2119,99 @@ Object.assign(A,{
 (function(){const st=document.createElement('style');st.textContent='.pwa [data-a="fullscr"]{display:none!important}html.pwa,html.pwa body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}html.pwa textarea{-webkit-user-select:text;user-select:text}';document.head.appendChild(st)})();
 
 /*/pwa*/
+/*auth*/
+/* Accounts + cloud saves (Firebase Auth + Firestore over REST) */
+(function(){
+const FB={apiKey:'AIzaSyBA1Y910a6GJnNcXXGOsAOKKGK2mnHXpQs',projectId:'gridiron-grind-a59a7'};/*FBCONFIG*/
+const AK='gg-auth',DOM='players.gridirongrind.app';
+const onClaude=/claude|claudeusercontent/.test(location.hostname)||!/^https?:$/.test(location.protocol);
+const enabled=!!(FB&&FB.apiKey&&FB.projectId)&&!onClaude;
+const getA=()=>{try{return JSON.parse(localStorage.getItem(AK))}catch(e){return null}};
+const setA=a=>{if(a)localStorage.setItem(AK,JSON.stringify(a));else localStorage.removeItem(AK)};
+const em=u=>u.toLowerCase()+'@'+DOM;
+const ERR={EMAIL_EXISTS:'That username is taken.',EMAIL_NOT_FOUND:'No account with that username.',INVALID_PASSWORD:'Wrong password.',INVALID_LOGIN_CREDENTIALS:'Wrong username or password.',USER_DISABLED:'This account is disabled.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a minute and try again.',WEAK_PASSWORD:'Password needs at least 6 characters.',API:'Server setup problem. Tell the developer.',OPERATION_NOT_ALLOWED:'Sign-ups are switched off on the server.'};
+async function idt(path,body){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+ if(!r.ok){const c=((j.error&&j.error.message)||'').split(' ')[0].split(':')[0];throw new Error(ERR[c]||'Sign in failed ('+(c||r.status)+').')}return j}
+async function token(){const a=getA();if(!a)throw new Error('signed out');if(Date.now()<a.exp-60000)return a.idToken;
+ const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
+ if(!r.ok)throw new Error('session');const j=await r.json();a.idToken=j.id_token;a.refresh=j.refresh_token;a.exp=Date.now()+(+j.expires_in)*1000;setA(a);return a.idToken}
+const DOC=uid=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${uid}`;
+async function zip(str){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(b)}
+async function unzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function pull(){const a=getA(),r=await fetch(DOC(a.uid),{headers:{Authorization:'Bearer '+await token()}});if(r.status===404)return null;if(!r.ok)throw new Error('load '+r.status);
+ const f=(await r.json()).fields||{};return f.data?{json:await unzip(f.data.stringValue),t:+(f.t&&f.t.integerValue||0)}:null}
+let busy=false,dirty=false,last=0;
+async function push(keep){const a=getA();if(!a)return;busy=true;dirty=false;try{const j=localStorage.getItem(KEY)||JSON.stringify(S);
+ const body={fields:{data:{stringValue:await zip(j)},t:{integerValue:String(Date.now())},name:{stringValue:a.name}}};
+ const r=await fetch(DOC(a.uid),{method:'PATCH',keepalive:!!keep,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error('save '+r.status);last=Date.now();a.synced=last;setA(a)}catch(e){dirty=true}finally{busy=false}}
+window.ggCloud=()=>{if(!enabled||!getA())return;dirty=true};
+setInterval(()=>{if(enabled&&dirty&&!busy&&getA()&&navigator.onLine!==false&&Date.now()-last>20000)push()},5000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&enabled&&dirty&&getA())push(true)});
+
+/* ---------- UI ---------- */
+const st=document.createElement('style');st.textContent=`
+#auth{position:fixed;inset:0;z-index:60;display:flex;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:radial-gradient(900px 500px at 70% -10%,rgba(61,139,255,.22),transparent 60%),linear-gradient(180deg,#0b1019,#06080c);overflow:auto}
+#auth .ab{margin:auto;width:min(420px,100%);background:rgba(15,20,28,.92);border:1px solid #263043;border-radius:18px;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#auth h1{margin:0 0 2px;font:800 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#fff;text-align:center}
+#auth .sub{text-align:center;color:#8d99a8;font:500 13px Inter,sans-serif;margin-bottom:12px}
+#auth .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0a0e14;border:1px solid #1e2734;border-radius:12px;padding:4px;margin-bottom:12px}
+#auth .tabs button{height:36px;min-height:0;border-radius:9px;background:transparent;border:0;color:#8d99a8;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;box-shadow:none}
+#auth .tabs button.on{background:#1d3a6b;color:#fff}
+#auth label{display:block;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4fd08a;margin:8px 2px 4px}
+#auth input{width:100%;box-sizing:border-box;height:44px;background:#0a0e14;border:1px solid #2a3547;border-radius:11px;color:#fff;font:600 16px Inter,sans-serif;padding:0 12px;margin:0;-webkit-user-select:text;user-select:text}
+#auth input:focus{outline:none;border-color:#3d8bff}
+#auth .go{width:100%;height:48px;min-height:0;margin-top:14px;border-radius:12px;border:0;background:linear-gradient(180deg,#ff8a3d,#e8601c);color:#fff;font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.06em;box-shadow:0 6px 18px rgba(232,96,28,.35)}
+#auth .go[disabled]{opacity:.6}
+#auth .msg{min-height:18px;margin-top:8px;color:#ff7a7a;font:600 13px Inter,sans-serif;text-align:center}
+#auth .fine{color:#6b7787;font:500 11.5px Inter,sans-serif;text-align:center;margin-top:4px}
+#auth .alt{display:block;margin:6px auto 0;background:none;border:0;box-shadow:none;color:#8d99a8;font:600 13px Inter,sans-serif;text-decoration:underline;min-height:0;height:auto;padding:4px}
+@media (max-height:440px){#auth .ab{width:min(600px,100%);padding:10px 16px 8px}#auth h1{font-size:24px}#auth .sub{margin-bottom:6px;font-size:12px}#auth .tabs{margin-bottom:4px}#auth .tabs button{height:30px}#auth .aufl{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}#auth .aufl .auw{grid-column:1/-1}#auth label{margin-top:5px}#auth input{height:36px}#auth .go{height:40px;margin-top:10px}#auth .msg{margin-top:4px;min-height:16px}}`;
+document.head.appendChild(st);
+let mode='in';
+function gate(msg,offline){let el=document.getElementById('auth');if(!el){el=document.createElement('div');el.id='auth';document.body.appendChild(el)}
+ const a=getA();
+ el.innerHTML=`<form class="ab" autocomplete="on"><h1>GRIDIRON GRIND</h1><div class="sub">${mode==='up'?'Create an account to save your team online.':'Sign in to load your team on any device.'}</div>
+<div class="tabs"><button type="button" class="${mode==='in'?'on':''}" data-m="in">SIGN IN</button><button type="button" class="${mode==='up'?'on':''}" data-m="up">CREATE ACCOUNT</button></div>
+<div class="aufl"><div class="auw"><label for="auU">Username</label><input id="auU" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" placeholder="3 to 20 letters or numbers" value="${a&&a.name||''}"></div><div class="${mode==='in'?'auw':''}">
+<label for="auP">Password</label><input id="auP" name="password" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="At least 6 characters"></div>
+${mode==='up'?'<div><label for="auP2">Confirm password</label><input id="auP2" type="password" autocomplete="new-password"></div>':''}</div>
+<button class="go" type="submit">${mode==='up'?'CREATE ACCOUNT':'SIGN IN'}</button><div class="msg">${msg||''}</div>
+${mode==='up'?'<div class="fine">Your progress on this device moves into the new account. There is no password reset yet, so keep it somewhere safe.</div>':''}
+${offline?'<button type="button" class="alt" data-off="1">Play offline for now</button>':''}</form>`;
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;gate()});
+ const off=el.querySelector('[data-off]');if(off)off.onclick=()=>el.remove();
+ el.querySelector('form').onsubmit=async e=>{e.preventDefault();const u=el.querySelector('#auU').value.trim(),p=el.querySelector('#auP').value,p2=el.querySelector('#auP2'),m=el.querySelector('.msg'),g=el.querySelector('.go');
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(u))return m.textContent='Username: 3 to 20 letters, numbers or _.';
+  if(p.length<6)return m.textContent='Password needs at least 6 characters.';
+  if(p2&&p2.value!==p)return m.textContent="Passwords don't match.";
+  g.disabled=true;m.style.color='#8d99a8';m.textContent=mode==='up'?'Creating account…':'Signing in…';
+  try{const j=await idt(mode==='up'?'signUp':'signInWithPassword',{email:em(u),password:p,returnSecureToken:true});
+   setA({uid:j.localId,name:u,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000});
+   const cloud=mode==='up'?null:await pull();
+   if(cloud){localStorage.setItem(KEY,cloud.json);m.textContent='Loading your team…';setTimeout(()=>location.reload(),300);return}
+   await push();el.remove();toast(mode==='up'?`Account created. Welcome, ${u}!`:`Signed in as ${u}`);if(typeof draw==='function')draw()}
+  catch(err){setA(null);g.disabled=false;m.style.color='#ff7a7a';m.textContent=err.message==='Failed to fetch'?"Can't reach the server. Check your internet.":err.message}};
+ setTimeout(()=>{const i=el.querySelector('#auU');if(i&&!i.value&&matchMedia('(hover:hover)').matches)i.focus()},50)}
+
+/* settings hooks */
+window.ggAcct=()=>{if(!enabled)return '';const a=getA();
+ return `<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Account<br><span style="font-size:15px;color:#8d99a8">${a?`Signed in as <b style="color:#fff">${esc(a.name)}</b>. Progress saves online automatically.`:'Not signed in.'}</span></div>${a?'<button data-a="acSync">Save now</button><button data-a="acOut">Sign out</button>':'<button class="blue" data-a="acIn">Sign in</button>'}</div>`};
+Object.assign(A,{
+ acIn:()=>{closeM();mode='in';gate('',true)},
+ acSync:async()=>{save();toast('Saving…');await push();toast(dirty?"Couldn't reach the server. Will retry.":'Saved online')},
+ acOut:async()=>{save();toast('Saving…');await push();if(dirty&&!confirm("Couldn't save online. Sign out anyway? Recent progress on this device will be lost."))return;
+  setA(null);localStorage.removeItem(KEY);location.reload()}
+});
+
+/* start */
+if(enabled){const a=getA();
+ if(!a)gate('',false);
+ else (async()=>{try{await token()}catch(e){if(e.message==='session'){setA(null);gate('Please sign in again.',false)}}})();
+}
+})();
+
+/*/auth*/
 load();draw();
 setInterval(()=>{tickN++;hdr();if(tickN%3===0&&ahTick2()){save();if(cur==='auction'&&!$('#modal').classList.contains('on'))draw();if(BID)bidDraw()}if(tickN%10===0)save()},1000);
 }
