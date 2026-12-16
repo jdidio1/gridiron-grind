@@ -801,6 +801,11 @@ main#view:has(.hub){overflow:hidden}
 .tb .back::before{content:"";position:absolute;inset:-12px -14px -12px -14px}
 .mhx,.ahs .ah-x{width:48px!important;height:48px!important;font-size:22px!important;position:relative}
 .mhx::before,.ahs .ah-x::before{content:"";position:absolute;inset:-10px}
+
+/* completed sets */
+.sc2.done .im>svg{filter:grayscale(1) brightness(.45)}
+.sc2.done h3,.sc2.done p,.sc2.done .ln2{opacity:.55}
+.sc2 .cmpl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:6px 16px;border:3px solid #4ade80;border-radius:10px;color:#4ade80;background:rgba(6,20,12,.72);font:800 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 0 18px rgba(74,222,128,.35)}
 </style></head><body>
 <header id="hdr"></header>
 <main id="view"></main>
@@ -864,7 +869,7 @@ const SETS=[
  {id:'g2e',tab:'up',rep:1,n:'Elite upgrade',art:'up',tier:'Gold',d:'Collect 4 Gold players and 10 Gold trophies for a random Elite player.',req:[{tier:'Gold',q:4},{item:'trG',q:10}],rw:{pl:[84,88]}},
  ...TM.map((t,i)=>({id:'tm'+i,tab:'pl',grp:'tm',art:'team',team:i,n:t.n,d:`Collect ${t.n} players and trophies to earn a Gold ${t.n} player and the ${t.n} Captain item.`,req:[{tier:'Bronze',team:i,q:2},{tier:'Silver',team:i,q:2},{item:'trB',q:5},{item:'trS',q:3}],rw:{pl:[75,80],team:i,items:{['cap'+i]:1}}})),
  ...TM.map((t,i)=>({id:'cp'+i,tab:'pl',grp:'cp',art:'cap',team:i,n:t.n.split(' ').slice(-1)[0]+' captain',d:`Combine the ${t.n} Captain item with team members and Gold trophies for the 89 OVR ${t.n} Captain, who boosts ${t.n} teammates in your lineup.`,req:[{team:i,min:70,q:1},{item:'cap'+i,q:1},{tier:'Gold',team:i,q:3},{item:'trG',q:5}],rw:{capt:i}})),
- {id:'capm',tab:'pl',grp:'lg',art:'leg',n:'Captain Masters',d:'Collect all 8 team Captains to earn the 95 OVR Legend Master Captain, the best player in the game. One per player.',req:TM.map((t,i)=>({team:i,cap:1,q:1})),rw:{master:1}},
+ {id:'capm',tab:'pl',grp:'lg',art:'leg',n:'Captain Masters',d:'Collect all 8 team Captains to earn the 95 OVR Legend Master Captain, the best player in the game. All 8 Captains come back to you in the reward pack. One per player.',req:TM.map((t,i)=>({team:i,cap:1,q:1})),rw:{master:1}},
  {id:'leg',tab:'pl',grp:'lg',art:'leg',n:'Legend chase',d:'Collect 5 Elite players and 25 Gold trophies for one of the game\'s 3 Legends. One per player.',req:[{tier:'Elite',q:5},{item:'trG',q:25}],rw:{pl:[90,93],leg:1}},
  {id:'qb',tab:'pl',grp:'lg',art:'qb',n:'Franchise QB',d:'Collect 3 quarterbacks of any tier and 5 Gold trophies for an 82+ quarterback.',req:[{pos:['QB'],q:3},{item:'trG',q:5}],rw:{pl:[80,87],pos:['QB']}}];
 const FSMSG='Full screen is blocked on this device inside the Claude app. Hide the menu for more room.';
@@ -1341,7 +1346,7 @@ function setSt(s){const used=new Set();let have=0,need=0;
  const cl=s.per?S.setd[s.id]===pEnd(s.per).toDateString():(!s.rep&&S.setd[s.id]);return{have,need,ok:have>=need&&!cl,claimed:!!cl}}
 const GRP=[{g:'tm',n:'Teams',d:'These sets require Bronze and Silver players and Trophies to earn a team\'s Gold player and Captain item.'},{g:'cp',n:'Captains',d:'These sets require Captain items along with members of each team for special Captain players that boost their teammates.'},{g:'lg',n:'Legends',d:'These sets require Elite players and Gold trophies for the rarest players in the game.'}];
 function setCard2(s){const st=setStat2(s),e=s.per?pEnd(s.per):null;
- return `<div class="sc2" data-a="set" data-id="${s.id}" tabindex="0" role="button"><div class="im">${s.art==='team'||s.art==='cap'?teamBanner(s):setArt(s)}${s.info?'':''}${s.rep?`<span class="rep">${I.rep}Repeatable</span>`:''}</div>
+ return `<div class="sc2 ${st.claimed?'done':''}" data-a="set" data-id="${s.id}" tabindex="0" role="button"><div class="im">${s.art==='team'||s.art==='cap'?teamBanner(s):setArt(s)}${s.info?'':''}${s.rep?`<span class="rep">${I.rep}Repeatable</span>`:''}${st.claimed?`<span class="cmpl">${s.per?'Done this '+(s.per==='week'?'week':'month'):'Completed!'}</span>`:''}</div>
 <h3>${esc(s.n)}</h3><p>${esc(s.d)}</p><div class="ln2"><span>Time remaining</span>${e?`<span data-left="${+e}">${left(e-Date.now())}</span>`:'<span>No limit</span>'}</div><div class="ln2"><span>Progress</span><span>${st.claimed?'Claimed':`${st.ok?'<i class="okb">✓</i>':'<i class="exb">!</i>'}${st.have}/${st.need}`}</span></div></div>`}
 const setStat2=setSt;
 function teamBanner(s){const t=TM[s.team];const cap=s.art==='cap';return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="${t.c}"/><rect width="320" height="180" fill="url(#tbg)"/><defs><linearGradient id="tbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs>
@@ -1364,13 +1369,13 @@ function setDraw(){const s=SETS.find(x=>x.id===SD.id),st=setSt(s);const used=new
 <div class="sdm"><div class="slots">${s.req.map(slot).join('')}</div><div class="rwd"><div class="swp">⇄</div>${rewardCard(s.rw)}</div></div>
 <div class="invs">${inv.join('')||'<p class="note" style="padding:20px">No eligible items yet. Starters never count.</p>'}</div></div>`);$('#modal').classList.add('dkm')}
 function setClaim(){const s=SETS.find(x=>x.id===SD.id);if(!s.req.every((q,i)=>SD.fill[i].length>=q.q))return;
- s.req.forEach((q,i)=>{if(q.item)S.items[q.item]-=q.q;else{const ids=new Set(SD.fill[i]);S.cards=S.cards.filter(c=>!ids.has(c.id))}});
+ S.__gone=new Map();s.req.forEach((q,i)=>{if(q.item)S.items[q.item]-=q.q;else{const ids=new Set(SD.fill[i]);S.cards.forEach(c=>{if(ids.has(c.id))S.__gone.set(c.id,c)});S.cards=S.cards.filter(c=>!ids.has(c.id))}});
  if(s.per)S.setd[s.id]=pEnd(s.per).toDateString();else if(!s.rep)S.setd[s.id]=1;
  const w=s.rw,items=[];if(w.coins)items.push({coins:w.coins});if(w.cash)items.push({cash:w.cash});
  if(w.items)Object.entries(w.items).forEach(([k,n])=>{for(let j=0;j<n;j++)items.push({k})});
  if(w.pl){const c=mk(w.pos?pick(w.pos):null,ri(w.pl[0],w.pl[1]),w.team,w.leg);items.push({c})}
- if(w.capt!==undefined)items.push({c:mkP(1000+w.capt)});if(w.master)items.push({c:mkP(1100)});
- SD=null;closeM();$('#modal').classList.remove('dkm');
+ if(w.capt!==undefined)items.push({c:mkP(1000+w.capt)});if(w.master){items.push({c:mkP(1100)});s.req.forEach((q,i)=>{if(q.cap)SD.fill[i].forEach(id=>{const o=typeof id==='number'&&S.__gone&&S.__gone.get(id);items.push({c:o?{...o,id:S.nid++}:mkP(1000+q.team)})})})}
+ delete S.__gone;SD=null;closeM();$('#modal').classList.remove('dkm');
  S.unop.push({k:'reward',n:s.n+' reward',items});save();hdr();draw();sealed(S.unop.length-1)}
 
 /* ----- auction house ----- */
@@ -2134,17 +2139,21 @@ async function idt(path,body){const r=await fetch(`https://identitytoolkit.googl
  if(!r.ok){const c=((j.error&&j.error.message)||'').split(' ')[0].split(':')[0];throw new Error(ERR[c]||'Sign in failed ('+(c||r.status)+').')}return j}
 async function token(){const a=getA();if(!a)throw new Error('signed out');if(Date.now()<a.exp-60000)return a.idToken;
  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
- if(!r.ok)throw new Error('session');const j=await r.json();a.idToken=j.id_token;a.refresh=j.refresh_token;a.exp=Date.now()+(+j.expires_in)*1000;setA(a);return a.idToken}
+ if(!r.ok){if(r.status===400||r.status===401||r.status===403)throw new Error('session');throw new Error('refresh '+r.status)}const j=await r.json();a.idToken=j.id_token;a.refresh=j.refresh_token;a.exp=Date.now()+(+j.expires_in)*1000;setA(a);return a.idToken}
 const DOC=uid=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${uid}`;
 async function zip(str){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(b)}
 async function unzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 async function pull(){const a=getA(),r=await fetch(DOC(a.uid),{headers:{Authorization:'Bearer '+await token()}});if(r.status===404)return null;if(!r.ok)throw new Error('load '+r.status);
  const f=(await r.json()).fields||{};return f.data?{json:await unzip(f.data.stringValue),t:+(f.t&&f.t.integerValue||0)}:null}
 let busy=false,dirty=false,last=0;
-async function push(keep){const a=getA();if(!a)return;busy=true;dirty=false;try{const j=localStorage.getItem(KEY)||JSON.stringify(S);
- const body={fields:{data:{stringValue:await zip(j)},t:{integerValue:String(Date.now())},name:{stringValue:a.name}}};
- const r=await fetch(DOC(a.uid),{method:'PATCH',keepalive:!!keep,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify(body)});
- if(!r.ok)throw new Error('save '+r.status);last=Date.now();a.synced=last;setA(a)}catch(e){dirty=true}finally{busy=false}}
+let lastErr='';
+async function push1(keep){const a=getA();if(!a)return false;const j=localStorage.getItem(KEY)||JSON.stringify(S);
+ const body=JSON.stringify({fields:{data:{stringValue:await zip(j)},t:{integerValue:String(Date.now())},name:{stringValue:a.name}}});
+ const r=await fetch(DOC(a.uid),{method:'PATCH',keepalive:!!keep&&body.length<60000,cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('save '+r.status+(m?' '+m:''))}last=Date.now();const b=getA();if(b){b.synced=last;setA(b)}return true}
+async function push(keep){if(!getA())return false;while(busy)await new Promise(r=>setTimeout(r,150));busy=true;dirty=false;
+ try{for(let i=0;i<3;i++){try{await push1(keep&&i===0);lastErr='';return true}catch(e){lastErr=e.message||String(e);if(/save 4(0[013])/.test(lastErr)&&i>0)break;await new Promise(r=>setTimeout(r,600*(i+1)))}}dirty=true;return false}finally{busy=false}}
+addEventListener('online',()=>{if(enabled&&dirty&&getA())push()});
 window.ggCloud=()=>{if(!enabled||!getA())return;dirty=true};
 setInterval(()=>{if(enabled&&dirty&&!busy&&getA()&&navigator.onLine!==false&&Date.now()-last>20000)push()},5000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&enabled&&dirty&&getA())push(true)});
@@ -2199,8 +2208,8 @@ window.ggAcct=()=>{if(!enabled)return '';const a=getA();
  return `<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Account<br><span style="font-size:15px;color:#8d99a8">${a?`Signed in as <b style="color:#fff">${esc(a.name)}</b>. Progress saves online automatically.`:'Not signed in.'}</span></div>${a?'<button data-a="acSync">Save now</button><button data-a="acOut">Sign out</button>':'<button class="blue" data-a="acIn">Sign in</button>'}</div>`};
 Object.assign(A,{
  acIn:()=>{closeM();mode='in';gate('',true)},
- acSync:async()=>{save();toast('Saving…');await push();toast(dirty?"Couldn't reach the server. Will retry.":'Saved online')},
- acOut:async()=>{save();toast('Saving…');await push();if(dirty&&!confirm("Couldn't save online. Sign out anyway? Recent progress on this device will be lost."))return;
+ acSync:async()=>{save();toast('Saving…');const ok=await push();toast(ok?'Saved online':navigator.onLine===false?"You're offline. It will save when you're back online.":"Couldn't save ("+lastErr.slice(0,60)+"). Will retry.")},
+ acOut:async()=>{save();toast('Saving…');const ok=await push();if(!ok&&!confirm("Couldn't save online. Sign out anyway? Recent progress on this device will be lost."))return;
   setA(null);localStorage.removeItem(KEY);location.reload()}
 });
 
