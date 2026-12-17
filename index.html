@@ -810,6 +810,7 @@ main#view:has(.hub){overflow:hidden}
 .cd.rttc{background:linear-gradient(160deg,#0d2a5c 0%,#123f8a 40%,#0a1b3d 100%)!important;box-shadow:0 0 0 2px #f2c230 inset,0 0 18px rgba(242,194,48,.45)!important}
 .cd.rttc .nb{background:linear-gradient(90deg,#f2c230,#ffe27a)!important}
 .cd.rttc .nb .fn,.cd.rttc .nb .ln{color:#0a1b3d!important}
+.rti{position:absolute;left:4.5%;top:17.5%;z-index:3;width:20%;min-width:15px;height:auto;aspect-ratio:1;padding:3%;box-sizing:border-box;border-radius:50%;background:rgba(10,27,61,.85);box-shadow:0 0 0 1.5px #f2c230;display:flex;align-items:center;justify-content:center}.rti svg{width:100%;height:100%}
 .rtb{position:absolute;left:6%;top:4%;z-index:3;padding:2px 6px;border-radius:5px;background:#f2c230;color:#0a1b3d;font:800 10px/1.2 'Barlow Condensed',Inter,sans-serif;letter-spacing:.08em}
 </style><style id="rotcss">#rot{display:none;position:fixed;inset:0;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(600px 400px at 50% 30%,rgba(61,139,255,.25),transparent 70%),linear-gradient(180deg,#0b1019,#06080c);color:#fff;font:700 22px Inter,system-ui,sans-serif}
 #rot small{font:500 15px/1.4 Inter,system-ui,sans-serif;color:#9fb0cc;max-width:260px}
@@ -879,11 +880,11 @@ const SETS=[
  ...TM.map((t,i)=>({id:'tm'+i,tab:'pl',grp:'tm',art:'team',team:i,n:t.n,d:`Collect ${t.n} players and trophies to earn a Gold ${t.n} player and the ${t.n} Captain item.`,req:[{tier:'Bronze',team:i,q:2},{tier:'Silver',team:i,q:2},{item:'trB',q:5},{item:'trS',q:3}],rw:{pl:[75,80],team:i,items:{['cap'+i]:1}}})),
  ...TM.map((t,i)=>({id:'cp'+i,tab:'pl',grp:'cp',art:'cap',team:i,n:t.n.split(' ').slice(-1)[0]+' captain',d:`Combine the ${t.n} Captain item with team members and Gold trophies for the 89 OVR ${t.n} Captain, who boosts ${t.n} teammates in your lineup.`,req:[{team:i,min:70,q:1},{item:'cap'+i,q:1},{tier:'Gold',team:i,q:3},{item:'trG',q:5}],rw:{capt:i}})),
  {id:'capm',tab:'pl',grp:'lg',art:'leg',n:'Captain Masters',d:'Collect all 8 team Captains to earn the 95 OVR Legend Master Captain, the best player in the game. All 8 Captains come back to you in the reward pack. One per player.',req:TM.map((t,i)=>({team:i,cap:1,q:1})),rw:{master:1}},
- {id:'rt1',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Wildcard',d:'Turn in 25 RTTC collectibles for the 86 OVR RTTC CB. One per player.',req:[{item:'ring',q:25}],rw:{promo:1200}},
- {id:'rt2',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Divisional',d:'Turn in 50 RTTC collectibles for the 87 OVR RTTC OG. One per player.',req:[{item:'ring',q:50}],rw:{promo:1201}},
- {id:'rt3',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Champions Series',d:'Turn in 75 RTTC collectibles for the 89 OVR RTTC DT. One per player.',req:[{item:'ring',q:75}],rw:{promo:1202}},
- {id:'rt4',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Championship Game',d:'Turn in 100 RTTC collectibles for the 91 OVR RTTC C. One per player.',req:[{item:'ring',q:100}],rw:{promo:1203}},
- {id:'rt5',tab:'pl',grp:'rttc',art:'leg',n:"IM GOING TO…",d:'Turn in all 4 RTTC players for the 94 OVR RTTC TE, who gives your whole lineup +5 Acceleration. All 4 players come back to you in the reward pack. One per player.',req:[1200,1201,1202,1203].map(pid=>({pid,q:1})),rw:{promo:1204,ret:1}},
+ {id:'rt1',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Wildcard',d:'Turn in 25 RTTC collectibles for the 87 OVR RTTC CB. You get 5 collectibles back. One per player.',req:[{item:'ring',q:25}],rw:{promo:1200,back:['ring',5]}},
+ {id:'rt2',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Divisional',d:'Turn in 50 RTTC collectibles for the 88 OVR RTTC OG. You get 10 collectibles back. One per player.',req:[{item:'ring',q:50}],rw:{promo:1201,back:['ring',10]}},
+ {id:'rt3',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Champions Series',d:'Turn in 75 RTTC collectibles for the 90 OVR RTTC DT. You get 15 collectibles back. One per player.',req:[{item:'ring',q:75}],rw:{promo:1202,back:['ring',15]}},
+ {id:'rt4',tab:'pl',grp:'rttc',art:'ring',n:'RTTC Championship Game',d:'Turn in 100 RTTC collectibles for the 92 OVR RTTC C. You get 20 collectibles back. One per player.',req:[{item:'ring',q:100}],rw:{promo:1203,back:['ring',20]}},
+ {id:'rt5',tab:'pl',grp:'rttc',art:'leg',n:"IM GOING TO…",d:'Turn in all 4 RTTC players and 30 RTTC collectibles for the 94 OVR RTTC TE, who gives your whole lineup +5 Acceleration. All 4 players come back to you in the reward pack. One per player.',req:[...[1200,1201,1202,1203].map(pid=>({pid,q:1})),{item:'ring',q:30}],rw:{promo:1204,ret:1}},
  {id:'leg',tab:'pl',grp:'lg',art:'leg',n:'Legend chase',d:'Collect 5 Elite players and 25 Gold trophies for one of the game\'s 3 Legends. One per player.',req:[{tier:'Elite',q:5},{item:'trG',q:25}],rw:{pl:[90,93],leg:1}},
  {id:'qb',tab:'pl',grp:'lg',art:'qb',n:'Franchise QB',d:'Collect 3 quarterbacks of any tier and 5 Gold trophies for an 82+ quarterback.',req:[{pos:['QB'],q:3},{item:'trG',q:5}],rw:{pl:[80,87],pos:['QB']}}];
 const FSMSG='Full screen is blocked on this device inside the Claude app. Hide the menu for more room.';
@@ -925,7 +926,7 @@ const DB=(()=>{let sd=20261216;const rn=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(
  const CP=['QB','OT','WR','MLB','DE','CB','S','TE'],uniq=()=>{let nm;do nm=pk(F2)+' '+pk(L2);while(used.has(nm));used.add(nm);return nm};
  TM.forEach((t,ti)=>out.push({pid:1000+ti,n:uniq(),pos:CP[ti],ovr:89,t:ti,num:1+Math.floor(rn()*99),cap:1}));
  out.push({pid:1100,n:uniq(),pos:'HB',ovr:95,t:3,num:22,cap:1,master:1});
- [[1200,'Dorian Vance','CB',86,1,24],[1201,'Malik Brennan','OG',87,5,66],[1202,'Theo Okafor','DT',89,2,97],[1203,'Cash Whitley','C',91,6,61],[1204,'Jaxon Reyes','TE',94,0,85]].forEach(([pid,n,pos,ovr,t,num])=>out.push({pid,n,pos,ovr,t,num,pr:'rttc'}));return out})();
+ [[1200,'Dorian Vance','CB',87,1,24],[1201,'Malik Brennan','OG',88,5,66],[1202,'Theo Okafor','DT',90,2,97],[1203,'Cash Whitley','C',92,6,61],[1204,'Jaxon Reyes','TE',94,0,85]].forEach(([pid,n,pos,ovr,t,num])=>out.push({pid,n,pos,ovr,t,num,pr:'rttc'}));return out})();
 const DBM=new Map(DB.map(d=>[d.pid,d]));
 const mk=(pos,ovr,t,leg)=>{if(!leg)ovr=Math.min(ovr,88);const POOL=DB.filter(d=>!d.cap&&!d.pr&&(leg||d.ovr<90)),T=tier(ovr);let L=POOL.filter(d=>(!pos||d.pos===pos)&&(t==null||d.t===t)&&tier(d.ovr)===T);if(!L.length)L=POOL.filter(d=>(!pos||d.pos===pos)&&(t==null||d.t===t));if(!L.length)L=POOL;
  const best=Math.min(...L.map(d=>Math.abs(d.ovr-ovr))),C=L.filter(d=>Math.abs(d.ovr-ovr)<=best+2),d=pick(C);return {id:S.nid++,pid:d.pid,n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num}};
@@ -1014,7 +1015,7 @@ function art(c){const t=TM[c.t],sk=SKIN[c.id%SKIN.length],id='g'+c.id;
 <path d="M37 42H63M38 49H62M50 42V57M41 42V54M59 42V54" stroke="#c8cdd2" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="30.5" cy="40" r="2.2" fill="#1c1f23"/><circle cx="69.5" cy="40" r="2.2" fill="#1c1f23"/>
 <ellipse cx="40" cy="25" rx="7" ry="4" fill="#fff" opacity=".35" transform="rotate(-30 40 25)"/></svg>`}
 function card(c,st=''){const [f,...l]=c.n.split(' '),T=tier(c.ovr),b=bst(c),k=ti(c.ovr);
- return `<div class="cw"${st}><div class="cd ${T}${c.pr?' rttc':''}"><div class="pt">${art(c)}</div>${c.pr?'<div class="rtb">RTTC</div>':''}${c.cap?'<div class="capb">C</div>':`<div class="sh">${SHIELD(TM[c.t].c)}</div>`}<div class="ov"><b>${c.ovr}</b><span>${c.pos}</span></div>${c.pid===TBP?'<div class="bs">TEAM +5 ACCELERATION</div>':''}${capAt(c)?`<div class="bs">+5 ${capAt(c).toUpperCase()}${b?` · +${b}% COINS/XP`:''}</div>`:b?`<div class="bs">+${b}% coins +${b}% XP</div>`:''}<div class="nb"><span class="fn">${esc(f)}</span><span class="ln">${esc(l.join(' '))}</span></div><div class="tq">${'<i></i>'.repeat(Math.max(1,Math.min(3,k)))}</div></div></div>`}
+ return `<div class="cw"${st}><div class="cd ${T}${c.pr?' rttc':''}"><div class="pt">${art(c)}</div>${c.pr?`<div class="rti" aria-label="RTTC">${EIC.ring}</div>`:''}${c.cap?'<div class="capb">C</div>':`<div class="sh">${SHIELD(TM[c.t].c)}</div>`}<div class="ov"><b>${c.ovr}</b><span>${c.pos}</span></div>${c.pid===TBP?'<div class="bs">TEAM +5 ACCELERATION</div>':''}${capAt(c)?`<div class="bs">+5 ${capAt(c).toUpperCase()}${b?` · +${b}% COINS/XP`:''}</div>`:b?`<div class="bs">+${b}% coins +${b}% XP</div>`:''}<div class="nb"><span class="fn">${esc(f)}</span><span class="ln">${esc(l.join(' '))}</span></div><div class="tq">${'<i></i>'.repeat(Math.max(1,Math.min(3,k)))}</div></div></div>`}
 function packArt(it){const T=it.tier,tc={Bronze:'#c07a42',Silver:'#c9d0d7',Gold:'#f0b92a',Elite:'#e0262c',Legend:'#a46af5'}[T];const word=it.n.replace(/ pack| bundle/i,'').toUpperCase();
  const one=(x,y,s,lab)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-38" y="-52" width="76" height="104" rx="6" fill="url(#pf${it.k})" stroke="#e8edf1" stroke-width="2"/><rect x="-32" y="-46" width="64" height="66" rx="3" fill="#1c2026"/><circle cx="0" cy="-14" r="26" fill="${tc}" opacity=".35"/>
 <path d="M-24 20Q-22 2 -10 -2L10 -2Q22 2 24 20Z" fill="${tc}"/><circle cx="0" cy="-16" r="11" fill="${tc}"/><path d="M-10 -2L-24 -28M10 -2L24 -28" stroke="${tc}" stroke-width="7" stroke-linecap="round"/>
@@ -1391,6 +1392,7 @@ function setClaim(){const s=SETS.find(x=>x.id===SD.id);if(!s.req.every((q,i)=>SD
  const w=s.rw,items=[];if(w.coins)items.push({coins:w.coins});if(w.cash)items.push({cash:w.cash});
  if(w.items)Object.entries(w.items).forEach(([k,n])=>{for(let j=0;j<n;j++)items.push({k})});
  if(w.pl){const c=mk(w.pos?pick(w.pos):null,ri(w.pl[0],w.pl[1]),w.team,w.leg);items.push({c})}
+ if(w.back){S.items[w.back[0]]=(S.items[w.back[0]]||0)+w.back[1];setTimeout(()=>toast(`${w.back[1]} ${ITEMS[w.back[0]]}s returned`),900)}
  if(w.promo){items.push({c:mkP(w.promo)});if(w.ret)s.req.forEach((q,i)=>{if(q.pid)SD.fill[i].forEach(id=>{const o=typeof id==='number'&&S.__gone&&S.__gone.get(id);items.push({c:o?{...o,id:S.nid++}:mkP(q.pid)})})})}
  if(w.capt!==undefined)items.push({c:mkP(1000+w.capt)});if(w.master){items.push({c:mkP(1100)});s.req.forEach((q,i)=>{if(q.cap)SD.fill[i].forEach(id=>{const o=typeof id==='number'&&S.__gone&&S.__gone.get(id);items.push({c:o?{...o,id:S.nid++}:mkP(1000+q.team)})})})}
  delete S.__gone;SD=null;closeM();$('#modal').classList.remove('dkm');
@@ -2154,7 +2156,8 @@ const NOTES=[
  {id:3,d:'Dec 16',t:'Accounts',l:['Create an account and load your team on any device','Bigger back and close buttons']},
  {id:4,d:'Dec 16',t:'Sets and saves',l:['Finished one-time sets show a COMPLETED! stamp','Captain Masters now also returns your 8 captains','Fixed the "can\'t reach the server" error on Save now','Extra protection so your team never resets']},
  {id:5,d:'Dec 17',t:'Online and gameplay fixes',l:['New Online tab: see who\'s playing right now','The QB stays put after you let go of the joystick','Fixed a dragged card getting stuck on screen','This What\'s new screen']},
- {id:6,d:'Dec 17',t:'Road to the Championship promo',l:['5 new RTTC sets: trade RTTC collectibles from the Road to the Championship event for RTTC players','Combine all 4 for the 94 OVR RTTC TE: +5 Acceleration for your whole lineup','Captain CB now gives +5 Man coverage, Captain S gives +5 Zone coverage','The game now plays in landscape only. Turn your phone sideways to play.']}
+ {id:6,d:'Dec 17',t:'Road to the Championship promo',l:['5 new RTTC sets: trade RTTC collectibles from the Road to the Championship event for RTTC players','Combine all 4 for the 94 OVR RTTC TE: +5 Acceleration for your whole lineup','Captain CB now gives +5 Man coverage, Captain S gives +5 Zone coverage','The game now plays in landscape only. Turn your phone sideways to play.']},
+ {id:7,d:'Dec 17',t:'RTTC refund',l:['The first 4 RTTC sets now give back 20% of the collectibles you turn in','RTTC players upgraded: 87 CB, 88 OG, 90 DT, 92 C','IM GOING TO… now also needs 30 RTTC collectibles']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
@@ -2303,6 +2306,9 @@ V.online=()=>{if(!enabled)return `<div class="onl"><div class="onm">The Online l
  L.map(p=>{const on=now-p.t<150000,me=p.uid===a.uid;return `<div class="onr"><span class="dot ${on?'on':''}" aria-label="${on?'Online':'Offline'}"></span><span class="nm">${esc(p.n)}${me?'<small>(you)</small>':''}</span>${p.o?`<span class="ov">${p.o} OVR</span>`:''}<span class="ls ${on?'on':''}">${on?'Online':ago(now-p.t)}</span></div>`}).join('')}</div>`};
 A.onref=()=>{beat().then(onLoad);draw()};
 {const _go=A.go;A.go=d=>{_go(d);if(d&&d.v==='online'){beat().then(onLoad)}}}
+/* one-time developer gifts, by account name */
+function devGift(){const a=getA();if(!a||typeof S!=='object'||!S)return;const n=(a.name||'').toLowerCase();
+ if(n==='jdidio1'&&!S.gRttc1){S.gRttc1=1;S.items=S.items||{};S.items.ring=(S.items.ring||0)+220;save();try{hdr();draw()}catch(e){}toast('Developer gift: 220 RTTC collectibles added');if(enabled)push()}}
 /* start */
 if(enabled)
 {const a=getA();
@@ -2310,7 +2316,7 @@ if(enabled)
  else (async()=>{try{await token();if(!localStorage.getItem('gg-lo'))localStorage.setItem('gg-lo',a.uid);
   const cloud=await pull();const syn=(getA()||{}).synced||0,lt=localT();
   if(cloud&&((isFresh(localStorage.getItem(KEY))&&!isFresh(cloud.json))||(cloud.t>syn+1000&&!(lt>syn+1000&&lt>cloud.t)))){takeCloud(cloud,a.uid);toast('Loaded your latest save from the cloud');setTimeout(()=>location.reload(),600)}
-  else if(!cloud||lt>((cloud&&cloud.t)||0))push();beat()}
+  else{if(!cloud||lt>((cloud&&cloud.t)||0))push();setTimeout(devGift,1500)}beat()}
  catch(e){if(e.message==='session'){setA(null);gate('Please sign in again.',false)}}})();
 }
 })();
