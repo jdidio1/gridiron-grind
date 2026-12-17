@@ -925,7 +925,7 @@ const DB=(()=>{let sd=20261216;const rn=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(
   const u=rn(),ovr=u<.35?52+Math.floor(rn()*14):u<.67?66+Math.floor(rn()*9):u<.91?75+Math.floor(rn()*9):u<.985?84+Math.floor(rn()*4):84+Math.floor(rn()*4);
   let num;do num=1+Math.floor(rn()*99);while(nums.has(num));nums.add(num);out.push({pid:id++,n:nm,pos:p,ovr,t:ti,num})}});
  const LG=[[37,90],[163,91],[288,93]];LG.forEach(([k,o])=>{const d=out.find(x=>x.pid>=k&&!['K','P','OT','OG','C'].includes(x.pos));d.ovr=o});
- const CP=['QB','OT','WR','MLB','DE','CB','S','TE'],uniq=()=>{let nm;do nm=pk(F2)+' '+pk(L2);while(used.has(nm));used.add(nm);return nm};
+ const CP=['QB','OT','WR','MLB','DE','CB','S','K'],uniq=()=>{let nm;do nm=pk(F2)+' '+pk(L2);while(used.has(nm));used.add(nm);return nm};
  TM.forEach((t,ti)=>out.push({pid:1000+ti,n:uniq(),pos:CP[ti],ovr:89,t:ti,num:1+Math.floor(rn()*99),cap:1}));
  out.push({pid:1100,n:uniq(),pos:'HB',ovr:95,t:3,num:22,cap:1,master:1});
  [[1200,'Dorian Vance','CB',87,1,24],[1201,'Malik Brennan','OG',88,5,66],[1202,'Theo Okafor','DT',90,2,97],[1203,'Cash Whitley','C',92,6,61],[1204,'Jaxon Reyes','TE',94,0,85]].forEach(([pid,n,pos,ovr,t,num])=>out.push({pid,n,pos,ovr,t,num,pr:'rttc'}));return out})();
@@ -1309,7 +1309,7 @@ const PG=p=>({QB:'QB',HB:'HB',WR:'WR',TE:'TE',OT:'OL',OG:'OL',C:'OL',DE:'DL',DT:
 const SKL={QB:['Throw power','Throw acc short','Throw acc mid','Throw acc deep'],HB:['Elusiveness','Ball carrier vision','Juke move','Carrying'],WR:['Catching','Route running','Release','Spectacular catch'],TE:['Catching','Route running','Run block','Release'],OL:['Run block','Pass block','Impact block','Run block power'],DL:['Power move','Finesse move','Block shedding','Tackle'],LB:['Tackle','Pursuit','Play recognition','Hit power'],CB:['Man coverage','Zone coverage','Press','Play recognition'],S:['Zone coverage','Man coverage','Tackle','Play recognition'],K:['Kick power','Kick accuracy','Composure','Clutch']};
 const PHY={QB:[-8,-15,-10,-8,5],HB:[6,-8,6,6,-2],WR:[8,-18,6,7,-2],TE:[-2,0,-5,-2,0],OL:[-30,10,-25,-25,0],DL:[-15,10,-15,-10,-2],LB:[-4,2,-4,-3,2],CB:[8,-15,5,7,0],S:[4,-6,2,4,2],K:[-25,-20,-20,-20,0]};
 const PHN=['Speed','Strength','Agility','Acceleration','Awareness'];
-const CAPB={QB:'Throw acc deep',OT:'Pass block',WR:'Route running',DE:'Strength',CB:'Man coverage',MLB:'Hit power',S:'Zone coverage',TE:'Run block'};
+const CAPB={QB:'Throw acc deep',OT:'Pass block',WR:'Route running',DE:'Strength',CB:'Man coverage',MLB:'Hit power',S:'Zone coverage',K:'Kick power'};
 const capAt=c=>!c||!c.cap?null:c.pid===1100?'Speed':c.ovr<90?CAPB[c.pos]:null;
 const TBP=1204;const hasTB=()=>{try{return ['off','def','spec'].some(g=>S.lu[g].some(id=>{const x=byId(id);return x&&x.pid===TBP}))}catch(e){return false}};
 const tbOn=c=>!!c&&c.id>0&&inLU(c.id)&&byId(c.id)===c&&hasTB();
@@ -2161,7 +2161,8 @@ const NOTES=[
  {id:5,d:'Dec 17',t:'Online and gameplay fixes',l:['New Online tab: see who\'s playing right now','The QB stays put after you let go of the joystick','Fixed a dragged card getting stuck on screen','This What\'s new screen']},
  {id:6,d:'Dec 17',t:'Road to the Championship promo',l:['5 new RTTC sets: trade RTTC collectibles from the Road to the Championship event for RTTC players','Combine all 4 for the 94 OVR RTTC TE: +5 Acceleration for your whole lineup','Captain CB now gives +5 Man coverage, Captain S gives +5 Zone coverage','The game now plays in landscape only. Turn your phone sideways to play.']},
  {id:7,d:'Dec 17',t:'RTTC refund',l:['The first 4 RTTC sets now give back 20% of the collectibles you turn in','RTTC players upgraded: 87 CB, 88 OG, 90 DT, 92 C','IM GOING TO… now also needs 30 RTTC collectibles']},
- {id:8,d:'Dec 17',t:'RTTC unlocks',l:['RTTC sets now unlock in order: finish one to open the next']}
+ {id:8,d:'Dec 17',t:'RTTC unlocks',l:['RTTC sets now unlock in order: finish one to open the next']},
+ {id:9,d:'Dec 17',t:'New Captain Kicker',l:['The TE Captain is now an 89 OVR Kicker with +5 Kick power. If you own him, he updates automatically']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
