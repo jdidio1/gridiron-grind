@@ -826,6 +826,7 @@ main#view:has(.hub){overflow:hidden}
  #hdr .back,#hdr .help{width:52px!important;min-height:46px!important;font-size:24px!important}#hdr .ttl{font-size:28px!important}
 }
 #hdr .badge{touch-action:manipulation;cursor:pointer}
+.ldv .ldback{display:inline-flex;align-items:center;margin:0 0 8px;min-height:40px;padding:0 16px;font-size:18px}
 </style><style id="rotcss">#rot{display:none;position:fixed;inset:0;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(600px 400px at 50% 30%,rgba(61,139,255,.25),transparent 70%),linear-gradient(180deg,#0b1019,#06080c);color:#fff;font:700 22px Inter,system-ui,sans-serif}
 #rot small{font:500 15px/1.4 Inter,system-ui,sans-serif;color:#9fb0cc;max-width:260px}
 #rot svg{width:84px;height:84px;animation:rotph 2.2s ease-in-out infinite}
@@ -1501,9 +1502,9 @@ function lineupV2(){return `${ratingsBar()}<div class="dtabs">${['off','def','sp
 ${LD?ldView():`<div class="stad"><div class="fw2"><div class="fld2">${SL[lg].map((s,i)=>{const c=byId(S.lu[lg][i]);return `<div class="sp" style="left:${s.x}%;top:${s.y}%" data-a="ldopen" data-g="${lg}" data-i="${i}" tabindex="0" aria-label="${s.l} slot">${s.f?`<div class="fx">${s.f}</div>`:''}${c?card(c):`<div class="cw"><div class="cd empty">${s.l}</div></div>`}${canUp(lg,i)?`<span class="upa">${UPARROW}</span>`:''}</div>`}).join('')}</div></div></div>
 <p class="hint">Tap a player to view stats and info. A red arrow means you have a better player on the bench. ${capBonus('off')+capBonus('def')?`Captains are adding +${capBonus('off')+capBonus('def')} to your ratings.`:''}</p>`}`}
 function ldView(){const s=SL[LD.g][LD.i],c=byId(S.lu[LD.g][LD.i]),sel=LD.sel?byId(LD.sel):null;const B=S.cards.filter(x=>!inLU(x.id)&&fitsSlot(s,x)).sort((a,b)=>b.ovr-a.ovr);
- return `<div class="stad ldv"><div class="ldt"><div class="drop" id="drop">${sel?`${card(sel)}<button class="pri" data-a="ldswap">Swap in</button>`:'<b>Drag & drop</b><span>player here to swap</span>'}</div><div class="arw">⇄</div><div class="ldc">${c?card(c):`<div class="cw"><div class="cd empty">${s.l}</div></div>`}</div>
+ return `<div class="stad ldv"><button class="db ldback" data-a="ldclose"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to field</button><div class="ldt"><div class="drop" id="drop">${sel?`${card(sel)}<button class="pri" data-a="ldswap">Swap in</button>`:'<b>Drag & drop</b><span>player here to swap</span>'}</div><div class="arw">⇄</div><div class="ldc">${c?card(c):`<div class="cw"><div class="cd empty">${s.l}</div></div>`}</div>
 <div class="pat"><h4>${sel?'Compared: '+esc(sel.n):'Player attributes'}</h4>${c?attrTable(sel||c,sel?c:null):''}</div></div>
-<div class="bench">${B.map(x=>`<div class="bc" data-a="ldsel" data-id="${x.id}" data-drag="${x.id}" tabindex="0" role="button">${card(x)}</div>`).join('')||'<p class="note" style="padding:16px">No bench players for this spot. Open packs or check the auction house.</p>'}</div><button class="db" data-a="ldclose" style="margin-top:8px">Back to field</button></div>`}
+<div class="bench">${B.map(x=>`<div class="bc" data-a="ldsel" data-id="${x.id}" data-drag="${x.id}" tabindex="0" role="button">${card(x)}</div>`).join('')||'<p class="note" style="padding:16px">No bench players for this spot. Open packs or check the auction house.</p>'}</div></div>`}
 let DRG=null;
 const dKill=()=>{if(DRG&&DRG.g)DRG.g.remove();DRG=null;document.querySelectorAll('body>.ghost').forEach(g=>g.remove());const d=document.getElementById('drop');if(d)d.classList.remove('hov')};
 ['pointercancel','blur','contextmenu'].forEach(t=>addEventListener(t,dKill));document.addEventListener('visibilitychange',dKill);
