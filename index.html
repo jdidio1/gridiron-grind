@@ -1314,7 +1314,9 @@ const capAt=c=>!c||!c.cap?null:c.pid===1100?'Speed':c.ovr<90?CAPB[c.pos]:null;
 const TBP=1204;const hasTB=()=>{try{return ['off','def','spec'].some(g=>S.lu[g].some(id=>{const x=byId(id);return x&&x.pid===TBP}))}catch(e){return false}};
 const tbOn=c=>!!c&&c.id>0&&inLU(c.id)&&byId(c.id)===c&&hasTB();
 function attrs(c){const g=PG(c.pos),rn=srand((c.pid?c.pid*104729:c.id*7919)+c.ovr*31),cl=v=>Math.max(25,Math.min(99,Math.round(v)));
- const cb=capAt(c),tb=tbOn(c);return [...PHN.map((n,i)=>[n,cl(c.ovr+PHY[g][i]+rn()*12-6)]),...SKL[g].map(n=>[n,cl(c.ovr+rn()*10-4)])].map(([n,v])=>[n,v+(n===cb?5:0)+(tb&&n==='Acceleration'?5:0)])}
+ const cb=capAt(c),tb=tbOn(c),o=c.ovr;const raw=[...PHN.map((n,i)=>[n,o+PHY[g][i]+rn()*12-6]),...SKL[g].map(n=>[n,o+rn()*10-4])];
+ const odd=rn()<.2?Math.floor(rn()*raw.length):-1;
+ return raw.map(([n,v],i)=>{if(o<95&&v>o){const e=v-o;v=o<90?(i===odd?o+Math.min(3,Math.max(2,Math.round(e*.3))):o+Math.min(1,Math.round(e*.15))):o+Math.min(5,Math.round(e*.4))}return [n,cl(v)]}).map(([n,v])=>[n,v+(n===cb?5:0)+(tb&&n==='Acceleration'?5:0)])}
 function attrTable(c,vs){const a=attrs(c),b=vs?attrs(vs):null;
  const cb=capAt(c),tb=tbOn(c);return `<div class="att">${a.map(([n,v],i)=>{const d=b&&b[i]?v-b[i][1]:0,bn=(n===cb?5:0)+(tb&&n==='Acceleration'?5:0);return `<div><b class="${d>0?'up':d<0?'dn':''}">${v}</b>${n}${bn?` <span style="color:#4ade80;font-weight:700">(+${bn})</span>`:''}</div>`}).join('')}</div>`}
 const capBonus=g=>{let b=0;S.lu[g].forEach(id=>{const c=byId(id);if(c&&c.cap)b+=Math.min(5,S.lu[g].filter(x=>x!==id&&byId(x)&&byId(x).t===c.t).length)});return b};
@@ -2162,7 +2164,8 @@ const NOTES=[
  {id:6,d:'Dec 17',t:'Road to the Championship promo',l:['5 new RTTC sets: trade RTTC collectibles from the Road to the Championship event for RTTC players','Combine all 4 for the 94 OVR RTTC TE: +5 Acceleration for your whole lineup','Captain CB now gives +5 Man coverage, Captain S gives +5 Zone coverage','The game now plays in landscape only. Turn your phone sideways to play.']},
  {id:7,d:'Dec 17',t:'RTTC refund',l:['The first 4 RTTC sets now give back 20% of the collectibles you turn in','RTTC players upgraded: 87 CB, 88 OG, 90 DT, 92 C','IM GOING TO… now also needs 30 RTTC collectibles']},
  {id:8,d:'Dec 17',t:'RTTC unlocks',l:['RTTC sets now unlock in order: finish one to open the next']},
- {id:9,d:'Dec 17',t:'New Captain Kicker',l:['The TE Captain is now an 89 OVR Kicker with +5 Kick power. If you own him, he updates automatically']}
+ {id:9,d:'Dec 17',t:'New Captain Kicker',l:['The TE Captain is now an 89 OVR Kicker with +5 Kick power. If you own him, he updates automatically']},
+ {id:10,d:'Dec 17',t:'Attribute balance',l:['Player stats now stay close to their overall: cards under 90 top out at +1 over their OVR, with a few rare standouts at +2 or +3','90 to 94 OVR cards can reach +5 over their OVR, and 95+ cards are uncapped','Captain and team boosts still add on top']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
