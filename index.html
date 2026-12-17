@@ -1092,7 +1092,7 @@ catalog:()=>{const P=['QB','HB','WR','TE','OT','OG','C','DE','DT','LB','MLB','CB
 ${catSel('tier',[['All','All tiers'],...TIERS.map(t=>[t,t])],'Tier')}${catSel('pos',[['All','All positions'],...P.map(p=>[p,p])],'Position')}${catSel('team',[['All','All teams'],...TM.map((t,i)=>[i,t.n])],'Team')}${catSel('own',[[0,'Everyone'],[1,'Owned only']],'Show')}${catSel('sort',[['ovr','Highest OVR'],['name','Last name'],['team','Team']],'Sort')}</div>
 <div id="catg">${catGrid()}</div>`},
 home:()=>{const n=evAvail();
- const MI=[['season','Season',I.chev,''],['events','Live events','',''],['sets','Sets',I.trophy,SETS.filter(s=>setSt(s).ok).length||''],['team','My team',I.menu,''],['store','Store',I.cart,''],['auction','Auction house',I.gavel,''],['catalog','Catalog','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>','']];
+ const MI=[['season','Season',I.chev,''],['events','Live events','',''],['sets','Sets',I.trophy,SETS.filter(s=>setSt(s).ok).length||''],['team','My team',I.menu,''],['store','Store',I.cart,''],['auction','Auction house',I.gavel,''],['online','Online','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#2fd16b"/></svg>',''],['catalog','Catalog','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>','']];
  return `<div class="hub ${S.hideMenu?'mh':''}"><nav class="menu" aria-label="Main menu">${MI.map(m=>m[0]==='events'?`<button class="mi on" data-a="nextev">Live events <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8" fill="none" stroke="#fff" stroke-width="3"/></svg></button><div class="avl" data-a="nextev"><span>Available</span><span>${n}</span></div>`
   :`<button class="mi" data-a="go" data-v="${m[0]}">${m[1]} ${m[3]?`<span class="cnt">${m[3]}</span>`:m[2]}</button>`).join('')}<div class="mfoot"><button class="mtool" data-a="togmenu" aria-label="Hide menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Hide</button><button class="mtool" data-a="fullscr" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Fullscreen</button></div></nav>
 <div class="mapc" id="mapc"><button class="mopen" data-a="togmenu" aria-label="Show menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Menu</button><div class="mapw" id="mapw"><div class="map">${MAP}${EV.map((e,i)=>{const p=S.evp[e.id]||0,d=evDone(e);return `<button class="pin ${d?'done':''} ${selEv===i?'sel':''} ${!d&&e.id==='warm'?'live':''}" style="left:${e.at[0]/12}%;top:${e.at[1]/7}%" data-a="pin" data-i="${i}" aria-label="${e.n}"><span class="pl">${d?'<em>Complete</em>':p?`<em class="p">In progress</em>`:''}${e.n}<br>[${p}/${e.ch}]</span><span class="pt">${EIC[e.ic]}</span></button>`}).join('')}</div></div>${selEv!==null?evPanel(EV[selEv]):''}</div></div>`},
@@ -1448,10 +1448,13 @@ function ldView(){const s=SL[LD.g][LD.i],c=byId(S.lu[LD.g][LD.i]),sel=LD.sel?byI
 <div class="pat"><h4>${sel?'Compared: '+esc(sel.n):'Player attributes'}</h4>${c?attrTable(sel||c,sel?c:null):''}</div></div>
 <div class="bench">${B.map(x=>`<div class="bc" data-a="ldsel" data-id="${x.id}" data-drag="${x.id}" tabindex="0" role="button">${card(x)}</div>`).join('')||'<p class="note" style="padding:16px">No bench players for this spot. Open packs or check the auction house.</p>'}</div><button class="db" data-a="ldclose" style="margin-top:8px">Back to field</button></div>`}
 let DRG=null;
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||!LD)return;DRG={id:+el.dataset.drag,x:e.clientX,y:e.clientY,el,g:null}});
+const dKill=()=>{if(DRG&&DRG.g)DRG.g.remove();DRG=null;document.querySelectorAll('body>.ghost').forEach(g=>g.remove());const d=document.getElementById('drop');if(d)d.classList.remove('hov')};
+['pointercancel','blur','contextmenu'].forEach(t=>addEventListener(t,dKill));document.addEventListener('visibilitychange',dKill);
+
+document.addEventListener('pointerdown',e=>{if(DRG&&DRG.g||document.querySelector('body>.ghost'))dKill();const el=e.target.closest('[data-drag]');if(!el||!LD)return;DRG={id:+el.dataset.drag,x:e.clientX,y:e.clientY,el,g:null}});
 document.addEventListener('pointermove',e=>{if(!DRG)return;if(!DRG.g&&Math.hypot(e.clientX-DRG.x,e.clientY-DRG.y)>12){DRG.g=DRG.el.cloneNode(true);DRG.g.className='ghost';DRG.g.style.width=DRG.el.offsetWidth+'px';document.body.appendChild(DRG.g)}
  if(DRG.g){DRG.g.style.left=e.clientX+'px';DRG.g.style.top=e.clientY+'px';const d=$('#drop');if(d){const r=d.getBoundingClientRect();d.classList.toggle('hov',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)}}});
-document.addEventListener('pointerup',e=>{if(!DRG)return;const g=DRG.g,id=DRG.id;DRG=null;if(!g)return;g.remove();const d=$('#drop');if(d){const r=d.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){LD.sel=id;sfx('tap');draw()}}A.__skip=Date.now()});
+document.addEventListener('pointerup',e=>{document.querySelectorAll('body>.ghost').forEach(g=>{if(!DRG||g!==DRG.g)g.remove()});if(!DRG)return;const g=DRG.g,id=DRG.id;DRG=null;if(!g)return;g.remove();const d=$('#drop');if(d){const r=d.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){LD.sel=id;sfx('tap');draw()}}A.__skip=Date.now()});
 
 V.team=()=>teamTab==='lineup'?lineupV2():`${ratingsBar()}<div class="dtabs"><button data-a="teamtab" data-t="lineup"><i></i>Back to lineup</button><button class="on"><i></i>Items (${benchN()} bench)</button></div>${Object.keys(S.items).some(k=>S.items[k]>0)?`<h3 style="font-size:24px;margin:8px 0">Collectibles</h3><div class="grid">${Object.keys(S.items).filter(k=>S.items[k]>0&&ITEMS[k]).map(k=>`<div class="ci">${itemCard(k,S.items[k])}</div>`).join('')}</div><h3 style="font-size:24px;margin:14px 0 8px">Players</h3>`:''}`+playersV();
 V.sets=()=>{const T=[['rec','Recommended'],['ev','Events'],['up','Upgrades'],['pl','Players']];if(setTab==='tm')setTab='pl';
@@ -1590,7 +1593,7 @@ function lvStartPlay(pl,dk){const L=LV,y0=G.yl;L.play=pl;L.dk=dk;L.pass=pl.t==='
  else if(pl.t==='run'){const lane=CX+pl.lane;L.R.HB.lane=lane;
   [['LT','DEL'],['LG','DTL'],['C','MLB'],['RG','DTR'],['RT','DER'],['TE','LBR'],['WR1','CBL'],['WR2','CBR'],['WR3','SL']].forEach(([o,d])=>L.R[o].bt=L.R[d])}
  L.O.forEach(p=>{p.isB=!p.route&&p.role!=='QB'&&!(pl.t==='run'&&p.role==='HB')});
- L.t=0;L.evt=null;L.scr=false;L.catchTxt=null;L.bnr=null;L.tgt=null;L.res=null;L.handed=false;L.tkl=null;
+ L.t=0;L.evt=null;L.scr=false;L.qbU=false;L.catchTxt=null;L.bnr=null;L.tgt=null;L.res=null;L.handed=false;L.tkl=null;
  L.ctrl=G.mode==='off'?L.QB:L.R.MLB;L.idle=9;
  L.st='pre';L.pre=0;L.snapReq=false;lvHud();sfx('tap')}
 
@@ -1633,7 +1636,8 @@ function carAI(p,dt){const L=LV;let dx=0,dy=1.3;
  dirMove(p,dx,dy,1,dt)}
 function qbAI(p,dt,user,jx,jy){const L=LV,has=carrier()===p;
  if(!has){if(L.play.t==='run')return steer(p,p.x-(L.play.lane>0?1:-1),L.y0-5,.4,dt);return moveV(p,p.vx*.9,p.vy*.9,dt)}
- if(user&&L.play.t!=='run'){dirMove(p,jx,jy,.95,dt);if(p.y>L.y0+.3&&!L.scr){L.scr=true;L.evt=L.t;banner('QB SCRAMBLE','good',.9)}return}
+ if(L.play.t!=='run'&&p===L.ctrl&&!user&&L.qbU){moveV(p,0,0,dt);if(G.mode!=='off')aiThrow(p,9);return}
+ if(user&&L.play.t!=='run'){L.qbU=true;dirMove(p,jx,jy,.95,dt);if(p.y>L.y0+.3&&!L.scr){L.scr=true;L.evt=L.t;banner('QB SCRAMBLE','good',.9)}return}
  if(L.play.t==='run'){if(L.play.toss){if(L.t>.3&&!L.handed&&L.ball.st==='held')lvPitch();return steer(p,p.x,L.y0-2.5,.5,dt)}
   return steer(p,CX+(L.play.lane>0?-.2:.2),L.y0-4.2,.7,dt)}
  let tx=CX,ty=L.y0-7.2;let pr=null,pd=9;for(const d of L.D){if(d.eng||d.stun>0)continue;const q=dst(p,d);if(q<pd){pd=q;pr=d}}
@@ -2219,13 +2223,53 @@ Object.assign(A,{
 });
 
 {const _dr=A.doreset;A.doreset=()=>{const a=getA();if(a){a.prog=0;setA(a)}localStorage.setItem('gg-reset','1');_dr();save();if(enabled&&getA())push()}}
+/* ---------- Online list (presence) ---------- */
+const PRE=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/presence`;
+const ON={list:null,err:'',busy:false,at:0};let beatT=0;
+async function beat(){const a=getA();if(!enabled||!a||document.visibilityState==='hidden'||navigator.onLine===false)return;
+ try{let o=0;try{o=team()}catch(e){}
+  await fetch(PRE+'/'+a.uid,{method:'PATCH',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{name:{stringValue:a.name},ovr:{integerValue:String(o|0)},t:{integerValue:String(Date.now())}}})});beatT=Date.now()}catch(e){}}
+setInterval(beat,60000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-beatT>20000){beat();if(cur==='online')onLoad()}});
+async function onLoad(){if(!enabled||!getA()||ON.busy)return;ON.busy=true;ON.err='';
+ try{const out=[];let pt='';for(let i=0;i<10;i++){const r=await fetch(PRE+'?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''),{cache:'no-store',headers:{Authorization:'Bearer '+await token()}});
+   if(!r.ok)throw new Error(r.status===403?'perm':'net');const j=await r.json();for(const d of j.documents||[]){const f=d.fields||{};out.push({uid:d.name.split('/').pop(),n:(f.name&&f.name.stringValue)||'Player',o:+(f.ovr&&f.ovr.integerValue||0),t:+(f.t&&f.t.integerValue||0)})}
+   pt=j.nextPageToken;if(!pt)break}
+  ON.list=out;ON.at=Date.now()}catch(e){ON.err=e.message==='perm'?'The online list is waiting on a server setting. Ask the developer to update the database rules.':'Could not reach the server. Check your connection and tap Refresh.'}
+ finally{ON.busy=false;if(cur==='online')draw()}}
+const ago=ms=>{const m=Math.floor(ms/60000);if(m<60)return m<=1?'just now':m+'m ago';const h=Math.floor(m/60);if(h<24)return h+'h ago';const d=Math.floor(h/24);return d+'d ago'};
+const ost=document.createElement('style');ost.textContent=`
+.onl{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.onl .onh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.onl .onh b{font:700 15px Inter,system-ui,sans-serif;color:#cfe0ff}
+.onl .onh .sec{min-height:40px;padding:0 16px}
+.onr{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(20,30,48,.72);border:1px solid rgba(255,255,255,.07)}
+.onr .dot{width:12px;height:12px;border-radius:50%;flex:none;background:#5b6678;box-shadow:0 0 0 3px rgba(91,102,120,.18)}
+.onr .dot.on{background:#2fd16b;box-shadow:0 0 0 3px rgba(47,209,107,.22),0 0 10px rgba(47,209,107,.7)}
+.onr .nm{flex:1;min-width:0;font:700 16px Inter,system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.onr .nm small{font-weight:600;color:#7f93b5;margin-left:6px;font-size:12px}
+.onr .ov{font:800 15px 'Barlow Condensed',Inter,sans-serif;color:#ffd166;letter-spacing:.5px}
+.onr .ls{font:600 12px Inter,system-ui,sans-serif;color:#8a9ab5;min-width:72px;text-align:right}
+.onr .ls.on{color:#2fd16b}
+.onl .onm{padding:18px;border-radius:14px;background:rgba(20,30,48,.72);color:#b8c6dd;font:500 14px/1.45 Inter,system-ui,sans-serif;text-align:center}`;document.head.appendChild(ost);
+try{TTL.online='Online'}catch(e){}
+V.online=()=>{if(!enabled)return `<div class="onl"><div class="onm">The Online list works in the Home Screen app once you're signed in.</div></div>`;
+ const a=getA();if(!a)return `<div class="onl"><div class="onm">Sign in to see who's online.</div></div>`;
+ if(!ON.list&&!ON.err&&!ON.busy)setTimeout(onLoad,0);
+ const now=Date.now(),L=(ON.list||[]).slice().sort((x,y)=>{const ox=now-x.t<150000,oy=now-y.t<150000;return ox!==oy?(oy-ox):y.t-x.t});
+ const n=L.filter(p=>now-p.t<150000).length;
+ return `<div class="onl"><div class="onh"><b>${ON.list?`${n} online · ${L.length} player${L.length===1?'':'s'}`:'Players'}</b><button class="sec" data-a="onref">${ON.busy?'Loading…':'Refresh'}</button></div>
+ ${ON.err?`<div class="onm">${ON.err}</div>`:!ON.list?`<div class="onm">Loading players…</div>`:!L.length?`<div class="onm">No players yet.</div>`:
+ L.map(p=>{const on=now-p.t<150000,me=p.uid===a.uid;return `<div class="onr"><span class="dot ${on?'on':''}" aria-label="${on?'Online':'Offline'}"></span><span class="nm">${esc(p.n)}${me?'<small>(you)</small>':''}</span>${p.o?`<span class="ov">${p.o} OVR</span>`:''}<span class="ls ${on?'on':''}">${on?'Online':ago(now-p.t)}</span></div>`}).join('')}</div>`};
+A.onref=()=>{beat().then(onLoad);draw()};
+{const _go=A.go;A.go=d=>{_go(d);if(d&&d.v==='online'){beat().then(onLoad)}}}
 /* start */
-if(enabled){const a=getA();
+if(enabled)
+{const a=getA();
  if(!a)gate('',false);
  else (async()=>{try{await token();if(!localStorage.getItem('gg-lo'))localStorage.setItem('gg-lo',a.uid);
   const cloud=await pull();const syn=(getA()||{}).synced||0,lt=localT();
   if(cloud&&((isFresh(localStorage.getItem(KEY))&&!isFresh(cloud.json))||(cloud.t>syn+1000&&!(lt>syn+1000&&lt>cloud.t)))){takeCloud(cloud,a.uid);toast('Loaded your latest save from the cloud');setTimeout(()=>location.reload(),600)}
-  else if(!cloud||lt>((cloud&&cloud.t)||0))push()}
+  else if(!cloud||lt>((cloud&&cloud.t)||0))push();beat()}
  catch(e){if(e.message==='session'){setA(null);gate('Please sign in again.',false)}}})();
 }
 })();
