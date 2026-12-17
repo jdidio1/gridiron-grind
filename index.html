@@ -816,6 +816,16 @@ main#view:has(.hub){overflow:hidden}
 .cd.spad{box-shadow:0 0 0 2px #2fd1a0 inset,0 0 18px rgba(47,209,160,.5)!important}.cd.spad .nb{background:linear-gradient(90deg,#2fd1a0,#9af5d8)!important}.cd.spad .nb .fn,.cd.spad .nb .ln{color:#06231c!important}.cd.spad .rti{box-shadow:0 0 0 1.5px #2fd1a0}
 .rti{position:absolute;left:4.5%;top:17.5%;z-index:3;width:20%;min-width:15px;height:auto;aspect-ratio:1;padding:3%;box-sizing:border-box;border-radius:50%;background:rgba(10,27,61,.85);box-shadow:0 0 0 1.5px #f2c230;display:flex;align-items:center;justify-content:center}.rti svg{width:100%;height:100%}
 .rtb{position:absolute;left:6%;top:4%;z-index:3;padding:2px 6px;border-radius:5px;background:#f2c230;color:#0a1b3d;font:800 10px/1.2 'Barlow Condensed',Inter,sans-serif;letter-spacing:.08em}
+/* bigger top bar + profile badge (Joey 12-17) */
+@media (orientation:landscape) and (max-height:500px){
+ #hdr .tb{padding:6px 10px!important;gap:8px!important;min-height:60px}
+ #hdr .chip{padding:4px 12px!important}#hdr .chip .ico{width:26px!important;height:26px!important}
+ #hdr .chip .lb{font-size:11px!important}#hdr .chip .v{font-size:19px!important}
+ #hdr .badge{width:62px!important;min-height:54px}#hdr .badge svg{width:36px;height:36px}#hdr .badge b{font-size:13px!important}
+ #hdr .ibtn{width:50px!important}#hdr .ibtn svg{width:24px!important;height:24px!important}
+ #hdr .back,#hdr .help{width:52px!important;min-height:46px!important;font-size:24px!important}#hdr .ttl{font-size:28px!important}
+}
+#hdr .badge{touch-action:manipulation;cursor:pointer}
 </style><style id="rotcss">#rot{display:none;position:fixed;inset:0;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(600px 400px at 50% 30%,rgba(61,139,255,.25),transparent 70%),linear-gradient(180deg,#0b1019,#06080c);color:#fff;font:700 22px Inter,system-ui,sans-serif}
 #rot small{font:500 15px/1.4 Inter,system-ui,sans-serif;color:#9fb0cc;max-width:260px}
 #rot svg{width:84px;height:84px;animation:rotph 2.2s ease-in-out infinite}
@@ -850,13 +860,13 @@ const FN=['Marcus','Dante','Tyrell','Jake','Cole','Andre','Luis','Jalen','Brody'
 const LN=['Hollis','Crane','Okafor','Bramlett','Whitaker','Delgado','Pruitt','Mercer','Vance','Oduya','Kessler','Royster','Fenwick','Batiste','Langford','Nakamura','Dorsey','Ashby','Kimbrough','Sato','Truett','Ballard','Quintero','Strand'];
 const TM=[{n:'Harbor Hounds',a:'HAR',c:'#d4462c'},{n:'Mesa Scorpions',a:'MES',c:'#e0a526'},{n:'Pine Ridge Lumberjacks',a:'PIN',c:'#2f8a4a'},{n:'Capital Comets',a:'CAP',c:'#3a64d8'},{n:'Bayou Gators',a:'BAY',c:'#3fa58f'},{n:'Steel City Forge',a:'STL',c:'#8a8f98'},{n:'Desert Kings',a:'DSK',c:'#b4542c'},{n:'Northshore Wolves',a:'NOR',c:'#6b5bd0'}];
 const SKIN=['#5a3825','#7a4b30','#9c6644','#c68b62','#e3b48e'];
-const TIERS=['Bronze','Silver','Gold','Elite','Legend'];
+const SSTAM=3;const TIERS=['Bronze','Silver','Gold','Elite','Legend'];
 const EV=[
  {id:'warm',n:'Daily Warm-up',ic:'watch',m:'off',o:48,st:1,s:2,c:120,ch:1,yl:50,fg:1,item:'warm',at:[300,300],tag:'Day starter',sub:'One a day'},
  {id:'rook',n:'Rookie Drive',ic:'helmet',m:'off',o:50,st:1,s:3,c:150,ch:3,yl:25,fg:1,at:[205,405],tag:'Learn the ropes',sub:'Offense basics'},
  {id:'goal',n:'Goal Line Stand',ic:'shield',m:'def',o:54,st:2,s:3,c:175,ch:3,yl:90,at:[430,195],tag:'Hold the line',sub:'Backs to the wall'},
  {id:'red',n:'Red Zone Rush',ic:'target',m:'off',o:58,st:2,s:4,c:250,ch:3,yl:80,fg:1,at:[570,335],tag:'Punch it in',sub:'Inside the 20'},
- {id:'blitz',n:'Blitz Party',ic:'bolt',m:'def',o:62,st:3,s:4,c:300,ch:3,yl:25,at:[390,475],tag:'Bring the heat',sub:'Pressure wins'},
+ {id:'blitz',n:'Blitz Party',ic:'bolt',m:'def',o:62,st:3,s:4,c:300,ch:3,yl:25,at:[390,475],tag:'Bring the heat',sub:'Pressure wins',refill:1},
  {id:'two',n:'Two-Minute Drill',ic:'clock',m:'off',o:66,st:3,s:5,c:450,ch:3,yl:25,lim:8,fg:1,at:[720,205],tag:'Beat the clock',sub:'8 plays only'},
  {id:'champ',n:'Road to the Championship',ic:'ring',m:'off',o:70,st:4,s:5,c:500,ch:1,yl:20,item:'ring',at:[850,335],tag:'RTTC collectible',sub:'Every win counts'},
  {id:'prime',n:'Prime Time',ic:'star',m:'def',o:72,st:4,s:5,c:600,ch:3,yl:35,at:[650,485],tag:'Lights on',sub:'Big stage'},
@@ -1088,7 +1098,7 @@ function evPanel(e){const p=S.evp[e.id]||0,fw=evFW(e),got=S.evw[e.id],can=S.stam
 <div class="rws"><h4>Challenge rewards</h4>
 <div class="rr">${I.coin}${fmt(e.c)}<span class="fw ${got?'':''}" style="${got?'opacity:.45':''}">+${fmt(fw[0])}<small>FIRST<br>WIN</small></span></div>
 <div class="rr"><span class="x">XP</span>${e.s*20}<span class="fw" style="${got?'opacity:.45':''}">+${fw[1]}<small>FIRST<br>WIN</small></span></div>
-<div class="rr">${e.item?I.pack.replace('<svg','<svg style="filter:invert(1)"')+ITEMS[e.item]:I.pack.replace('<svg','<svg style="filter:invert(1)"')+'Chance at a player'}</div></div></div>
+${e.refill?`<div class="rr">${I.flame}Full stamina refill</div>`:''}<div class="rr">${e.item?I.pack.replace('<svg','<svg style="filter:invert(1)"')+ITEMS[e.item]:I.pack.replace('<svg','<svg style="filter:invert(1)"')+'Chance at a player'}</div></div></div>
 <div class="evd">${evDesc(e)}${can?'':`<br><span style="color:#d4262c">Not enough stamina. It refills 1 every 3 minutes.</span><br><button class="pri" data-a="stamref" style="margin-top:8px">Refill for 50 cash</button>`}</div></div>`}
 
 /* ---------- sets ---------- */
@@ -1128,7 +1138,7 @@ home:()=>{const n=evAvail();
 season:()=>{const s=S.season;if(s.wk>=WEEKS)return `<div class="panel row"><div class="t"><h3>Season complete · ${s.w}–${s.l}</h3><span class="tag">Bonus ${fmt(s.w*400)} coins</span></div><button class="pri" data-a="newseason">Claim and start new season</button></div>${slog(s)}`;
  const tm=TM[s.wk%TM.length];
  return `<div class="vs panel"><div class="tm">${SHIELD('#1f4f9a')}<b>Your team</b><span>${s.w}–${s.l} · ${team()} OVR</span></div><div class="at">VS</div><div class="tm">${SHIELD(tm.c)}<b>${tm.n}</b><span>${sOvr(s.wk)} OVR</span></div></div>
-<div class="panel row"><div class="t"><h3>${s.wk===WEEKS-1?'Championship game':`Week ${s.wk+1} of ${WEEKS}`}</h3>${s.wk===WEEKS-1?'<span class="tag up">Win: +1 Season Banner</span>':''}<span class="tag ${team()>=sOvr(s.wk)?'up':'dn'}">${team()>=sOvr(s.wk)?'Favored':'Underdog'}</span><span class="tag">Win +${fmt(250+s.wk*50)} coins</span><span class="tag">No stamina</span></div><button class="pri" data-a="week" style="min-height:56px;font-size:24px;padding:0 28px">Play</button></div>
+<div class="panel row"><div class="t"><h3>${s.wk===WEEKS-1?'Championship game':`Week ${s.wk+1} of ${WEEKS}`}</h3>${s.wk===WEEKS-1?`<span class="tag up">Win: +1 Season Banner</span><span class="tag">${s.ctry?'Last try':'2 tries'}</span>`:''}<span class="tag ${team()>=sOvr(s.wk)?'up':'dn'}">${team()>=sOvr(s.wk)?'Favored':'Underdog'}</span><span class="tag">Win +${fmt(250+s.wk*50)} coins</span><span class="tag">${SSTAM} stamina</span></div><button class="pri" data-a="week" ${S.stam<SSTAM?'disabled':''} style="min-height:56px;font-size:24px;padding:0 28px">Play</button></div>
 <p class="note">Each game is four possessions: two on offense, two on defense. Ties go to a coin-flip overtime.</p>${slog(s)}`},
 sets:()=>{const T=[['rec','Recommended'],['ev','Live events'],['up','Upgrades'],['tm','Teams'],['pl','Players']];
  let L=setTab==='rec'?SETS.map(s=>[s,setStat(s)]).filter(x=>!x[1].claimed).sort((a,b)=>(b[1].have/b[1].need)-(a[1].have/a[1].need)).slice(0,6).map(x=>x[0]):SETS.filter(s=>s.tab===setTab);
@@ -1224,14 +1234,14 @@ function finish(){let h='',got=null,won=false;const bo=1+boost()/100;
   let c=Math.round(e.c*g*bo),x=Math.round(e.s*(g?20:10)*bo),fw=null,it=null;
   if(g===1){if(!S.evw[e.id]){fw=evFW(e);S.evw[e.id]=1;c+=fw[0];x+=fw[1]}S.evp[e.id]=Math.min(e.ch,(S.evp[e.id]||0)+1);if(R()<.3){got=mk(null,roll(e.o-10,e.o+3));S.cards.push(got)}}
   if(e.item&&g>0){it=e.item;S.items[it]=(S.items[it]||0)+1}var trw=null;if(g===1){trw=e.st>=4?'trG':e.st>=3?'trS':'trB';S.items[trw]=(S.items[trw]||0)+1}
-  S.coins+=c;addXP(x);won=g>0;
-  h=`<h3>${g===1?'Challenge complete':g?'Partial win':'Challenge failed'}</h3><div class="rwl"><span>${I.coin}+${fmt(c)}</span><span style="color:var(--grn)">XP +${x}</span>${it?`<span>${I.pack.replace('<svg','<svg style="filter:invert(1)"')}+1 ${ITEMS[it]}</span>`:''}${trw?`<span>+1 ${ITEMS[trw]}</span>`:''}</div>${fw?`<p class="info2">Includes first-win bonus of ${fmt(fw[0])} coins and ${fw[1]} XP.</p>`:''}${boost()?`<p class="info2">Team boost +${boost()}% applied.</p>`:''}`}
+  S.coins+=c;addXP(x);won=g>0;const rf=e.refill&&g===1;if(rf){S.stam=Math.max(S.stam,maxS())}
+  h=`<h3>${g===1?'Challenge complete':g?'Partial win':'Challenge failed'}</h3><div class="rwl"><span>${I.coin}+${fmt(c)}</span><span style="color:var(--grn)">XP +${x}</span>${it?`<span>${I.pack.replace('<svg','<svg style="filter:invert(1)"')}+1 ${ITEMS[it]}</span>`:''}${trw?`<span>+1 ${ITEMS[trw]}</span>`:''}${rf?`<span>${I.flame}Full stamina</span>`:''}</div>${fw?`<p class="info2">Includes first-win bonus of ${fmt(fw[0])} coins and ${fw[1]} XP.</p>`:''}${boost()?`<p class="info2">Team boost +${boost()}% applied.</p>`:''}`}
  else{const s=S.season,tm=TM[s.wk%TM.length];let win=M.me>M.them,ot=false;if(M.me===M.them){ot=true;win=R()<.5}
   const c=Math.round((win?250+s.wk*50:75)*bo);S.coins+=c;addXP(Math.round((win?120:50)*bo));if(win)s.w++;else s.l++;won=win;
-  const champ=win&&s.wk===WEEKS-1;if(champ){S.items.bnr=(S.items.bnr||0)+1}
-  s.log.unshift(`${s.wk===WEEKS-1?'Championship':'Week '+(s.wk+1)}: ${win?'W':'L'} ${M.me}–${M.them}${ot?' (OT)':''} vs ${tm.n}${champ?' · CHAMPIONS':''}`);s.wk++;
+  const champ=win&&s.wk===WEEKS-1,retry=!win&&s.wk===WEEKS-1&&!s.ctry;if(champ){S.items.bnr=(S.items.bnr||0)+1}
+  s.log.unshift(`${s.wk===WEEKS-1?'Championship':'Week '+(s.wk+1)}: ${win?'W':'L'} ${M.me}–${M.them}${ot?' (OT)':''} vs ${tm.n}${champ?' · CHAMPIONS':retry?' · 1 try left':''}`);if(retry){s.ctry=1;s.l--}else s.wk++;
   if(win&&R()<.25){got=mk(null,roll(sOvr(s.wk-1)-8,sOvr(s.wk-1)+2));S.cards.push(got)}
-  h=`<h3>${champ?'Champions!':win?'Victory':'Defeat'}${ot?' in overtime':''}</h3><p class="big">${M.me}–${M.them}</p><div class="rwl"><span>${I.coin}+${fmt(c)}</span>${champ?'<span>+1 Season Banner</span>':''}</div>`;
+  h=`<h3>${champ?'Champions!':win?'Victory':'Defeat'}${ot?' in overtime':''}</h3><p class="big">${M.me}–${M.them}</p><div class="rwl"><span>${I.coin}+${fmt(c)}</span>${champ?'<span>+1 Season Banner</span>':''}</div>${retry?'<p style="font-size:20px">Not over yet! You get one more try at the Championship game.</p>':''}`;
   if(s.wk>=WEEKS){const sb=s.w*400;S.coins+=sb;h+=`<p style="font-size:20px">${champ?'You won the Championship and earned a Season Banner!':'Season over. You lost the Championship game.'}</p><p style="font-size:18px">Final record ${s.w}–${s.l} · Season bonus +${fmt(sb)} coins. A new season has started.</p>`;S.season={wk:0,w:0,l:0,log:[]}}}
  if(got)h+=`<p style="font-size:20px">Bonus player drop!</p><div style="max-width:150px">${card(got)}</div>`;
  sfx(won?'coin':'lose');if(got&&got.ovr>=80)sfx('rare');
@@ -1279,7 +1289,7 @@ settings:()=>modal(`<div class="box panel"><h3>Settings</h3>${window.ggAcct?ggAc
 snd:()=>{S.snd=!S.snd;save();A.settings();sfx('tap')},
 daily:()=>{if(S.day===dkey())return;S.streak=S.day===dkey(-1)?S.streak+1:1;S.day=dkey();const a=dAmt(S.streak);S.coins+=a;S.cash+=5;S.stam=Math.max(S.stam,maxS());sfx('coin');buzz(60);toast(`Day ${S.streak} bonus: +${fmt(a)} coins, +5 cash, full stamina`);closeM();draw()},
 ev:d=>{const e=EV[+d.i];if(S.stam<e.s)return;if(S.stam>=maxS())S.last=Date.now();S.stam-=e.s;hdr();startMatch({kind:'ev',ev:+d.i,title:e.n,oo:e.o,seq:[e.m],yl:e.yl,lim:e.lim,fg:e.fg?1:0,opp:EV.indexOf(e)%TM.length})},
-week:()=>{const s=S.season;if(s.wk>=WEEKS){draw();return}startMatch({kind:'season',title:`Week ${s.wk+1} vs ${TM[s.wk%TM.length].n}`,oo:sOvr(s.wk),seq:['off','def','off','def'],opp:s.wk%TM.length})},
+week:()=>{const s=S.season;if(s.wk>=WEEKS){draw();return}if(S.stam<SSTAM){toast('Not enough stamina. Season games cost '+SSTAM);return}if(S.stam>=maxS())S.last=Date.now();S.stam-=SSTAM;hdr();startMatch({kind:'season',title:`Week ${s.wk+1} vs ${TM[s.wk%TM.length].n}`,oo:sOvr(s.wk),seq:['off','def','off','def'],opp:s.wk%TM.length})},
 newseason:()=>{S.coins+=S.season.w*400;sfx('coin');toast(`+${fmt(S.season.w*400)} season bonus`);S.season={wk:0,w:0,l:0,log:[]};closeM();draw()},
 call:d=>call(d.c),
 fg:()=>{if(G.done)return;const ok=R()<kp(G.yl,1);G.log.unshift({t:`${100-G.yl+17}-yd field goal… ${ok?'GOOD':'NO GOOD'}`,c:ok?'good':'bad'});G.fl={t:ok?'It\'s good!':'No good',c:ok?'great':'bad'};endP(ok?'fg':'fail')},
@@ -1503,6 +1513,7 @@ document.addEventListener('pointermove',e=>{if(!DRG)return;if(!DRG.g&&Math.hypot
  if(DRG.g){DRG.g.style.left=e.clientX+'px';DRG.g.style.top=e.clientY+'px';const d=$('#drop');if(d){const r=d.getBoundingClientRect();d.classList.toggle('hov',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)}}});
 document.addEventListener('pointerup',e=>{document.querySelectorAll('body>.ghost').forEach(g=>{if(!DRG||g!==DRG.g)g.remove()});if(!DRG)return;const g=DRG.g,id=DRG.id;DRG=null;if(!g)return;g.remove();const d=$('#drop');if(d){const r=d.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){LD.sel=id;sfx('tap');draw()}}A.__skip=Date.now()});
 
+{const _go=A.go;A.go=d=>{if(cur==='team'&&d.v==='home'){if(LD){LD=null;draw();return}if(teamTab!=='lineup'){teamTab='lineup';draw();return}}return _go(d)}}
 V.team=()=>teamTab==='lineup'?lineupV2():`${ratingsBar()}<div class="dtabs"><button data-a="teamtab" data-t="lineup"><i></i>Back to lineup</button><button class="on"><i></i>Items (${benchN()} bench)</button></div>${Object.keys(S.items).some(k=>S.items[k]>0)?`<h3 style="font-size:24px;margin:8px 0">Collectibles</h3><div class="grid">${Object.keys(S.items).filter(k=>S.items[k]>0&&ITEMS[k]).map(k=>`<div class="ci">${itemCard(k,S.items[k])}</div>`).join('')}</div><h3 style="font-size:24px;margin:14px 0 8px">Players</h3>`:''}`+playersV();
 V.sets=()=>{const T=[['rec','Recommended'],['ev','Events'],['up','Upgrades'],['pl','Players']];if(setTab==='tm')setTab='pl';
  let body;if(setTab==='pl')body=GRP.map(g=>{const L=SETS.filter(s=>s.grp===g.g);const done=L.filter(s=>S.setd[s.id]).length;return `<div class="srow"><div class="sdesc"><h3>${g.n}</h3><p>${g.d}</p><div class="ln2"><span>Completed sets</span><span>${done}/${L.length}</span></div></div><div class="car2">${L.map(setCard2).join('')}</div></div>`}).join('');
@@ -2024,8 +2035,8 @@ function oddsOf(p){const sub=p.packs?SHOP.find(x=>x.k===p.packs[0]):p,N=20000,pe
  for(let i=0;i<N;i++){const o=sub.o(),seen=new Set();o.forEach(v=>{const t=ti(Math.min(99,Math.max(40,v)));per[t]++;seen.add(t)});cards+=o.length;seen.forEach(t=>any[t]++)}
  return {per:per.map(x=>x/cards),any:any.map(x=>x/N),n:sub.o().length,sub}}
 function pctF(x){return x<=0?'0%':x<.001?'<0.1%':x>=.995&&x<1?'>99%':(x*100).toFixed(x<.1?1:0)+'%'}
-function oddsModal(p){const o=oddsOf(p),cols=['#c07a42','#c9d0d7','#f0b92a','#e0262c','#a46af5'],rng=['52–65','66–74','75–83','84–89','90+'];
- const rows=TIERS.map((t,i)=>{const n=TPOOL()[t].length;return `<tr class="${o.per[i]?'':'z'}"><td><i style="background:${cols[i]}"></i>${t}<small>${rng[i]} OVR · ${n} in packs</small></td><td>${pctF(o.per[i])}</td><td>${pctF(o.any[i])}</td><td>${o.per[i]&&n?pctF(o.per[i]/n):'—'}</td></tr>`}).join('');
+function oddsModal(p){const o=oddsOf(p),cols=['#c07a42','#c9d0d7','#f0b92a','#e0262c','#a46af5'],rng0=['52–65','66–74','75–83','84–89','90+'];
+ const rows=TIERS.map((t,i)=>{const P=TPOOL()[t],n=P.length,lo=n?Math.min(...P.map(x=>x.ovr)):0,hi=n?Math.max(...P.map(x=>x.ovr)):0,rng=n?(lo===hi?''+lo:lo+'–'+hi):rng0[i];return `<tr class="${o.per[i]?'':'z'}"><td><i style="background:${cols[i]}"></i>${t}<small>${rng} OVR · ${n} in packs</small></td><td>${pctF(o.per[i])}</td><td>${pctF(o.any[i])}</td><td>${o.per[i]&&n?pctF(o.per[i]/n):'—'}</td></tr>`}).join('');
  const bun=p.packs?`<p class="odn">This bundle holds <b>${p.packs[1]} ${esc(o.sub.n)}s</b>. The odds below are for each of those packs. The Bundle Topper is <b>${p.topt||p.top[0]+'–'+p.top[1]+' OVR'}</b>.</p>`:'';
  modal(`<div class="box dkb odds"><div class="odh"><span class="odi">i</span><h3>${esc(p.n)} odds</h3></div><p class="odn">${esc(p.d)}</p>${bun}
 <table class="odt"><thead><tr><th>Tier</th><th>Each card</th><th>At least one</th><th>One specific player</th></tr></thead><tbody>${rows}</tbody></table>
@@ -2248,7 +2259,8 @@ const NOTES=[
  {id:12,d:'Dec 17',t:'Stat Padder promo',l:['New Achievements tab in your profile: Passing yards, Rushing yards, Cards collected and Games played','Each track has 4 reward tiers, and the last tier gives a Stat Padder collectible','Trade 4 Stat Padder collectibles for the 96 OVR Stat Padder WR with +5 Agility (Sets → Players)']},
  {id:13,d:'Dec 17',t:'Stamina',l:['Max stamina is now 45 for everyone','Tap the stamina bar to refill it to full for 50 cash','Pack openings no longer slide under the iPhone camera']},
  {id:14,d:'Dec 17',t:'Season Dominators and boosts',l:['Win the Championship game (week 14) to earn a Season Banner','Trade 5 banners to pick a 93 OVR S, DE or OT Season Dominator, and repeat to get all 3','All 3 Dominators unlock the 97 OVR MLB: +5 Play recognition for your whole defense, and you get the 3 Dominators back','The Master Captain now gives +5 Speed to your whole lineup','Captains now boost every teammate from their own team in your lineup','The 93 OVR base Legend MLB is now an 84 OVR Elite']},
- {id:15,d:'Dec 17',t:'Season fix and balance update',l:['Winning the Championship game now shows a Champions popup with your Season Banner, pays your season bonus and starts a new season right away','Fixed the Season tab not opening after a finished season','Fewer Elite base players: each team now has 1 to 3 Elites at 84-85, and some teams have one 86','Team Captains are now 87 OVR','Master Captain is now 92 OVR and gives your lineup +3 Speed','Stat Padder WR is now 94 OVR with +4 Acceleration','Season Dominators are now 91 OVR, and the Dominant Defense MLB is 95 OVR','RTTC players are 1 OVR lower (86 CB, 87 OG, 89 DT, 91 C). The 94 TE stays the same','Cards you already own update automatically']}
+ {id:15,d:'Dec 17',t:'Season fix and balance update',l:['Winning the Championship game now shows a Champions popup with your Season Banner, pays your season bonus and starts a new season right away','Fixed the Season tab not opening after a finished season','Fewer Elite base players: each team now has 1 to 3 Elites at 84-85, and some teams have one 86','Team Captains are now 87 OVR','Master Captain is now 92 OVR and gives your lineup +3 Speed','Stat Padder WR is now 94 OVR with +4 Acceleration','Season Dominators are now 91 OVR, and the Dominant Defense MLB is 95 OVR','RTTC players are 1 OVR lower (86 CB, 87 OG, 89 DT, 91 C). The 94 TE stays the same','Cards you already own update automatically']},
+ {id:16,d:'Dec 17',t:'Playtest fixes',l:['Bigger top bar and profile button','The back arrow on a player in My Team now takes you back to your lineup first','Blitz Party wins now refill your stamina (up to 3 times a day)','Pack odds now show the real OVR range of each tier','Season games now cost 3 stamina','You get 2 tries at the Championship game']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
