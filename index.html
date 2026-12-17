@@ -221,7 +221,7 @@ main{max-width:1400px;margin:auto;padding:12px 10px calc(30px + env(safe-area-in
 .hint{font-size:16px;color:var(--mut);margin:4px 0 0}
 
 /* modal + match */
-#modal{position:fixed;inset:0;background:rgba(5,6,8,.92);display:none;z-index:10;overflow:auto;padding:12px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#modal{position:fixed;inset:0;background:rgba(5,6,8,.92);display:none;z-index:10;overflow:auto;padding:12px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
 #modal.on{display:block}
 .box{max-width:720px;margin:10px auto;padding:16px}
 .box h3{font-size:34px}
@@ -812,6 +812,7 @@ main#view:has(.hub){overflow:hidden}
 .cd.rttc{background:linear-gradient(160deg,#0d2a5c 0%,#123f8a 40%,#0a1b3d 100%)!important;box-shadow:0 0 0 2px #f2c230 inset,0 0 18px rgba(242,194,48,.45)!important}
 .cd.rttc .nb{background:linear-gradient(90deg,#f2c230,#ffe27a)!important}
 .cd.rttc .nb .fn,.cd.rttc .nb .ln{color:#0a1b3d!important}
+.cd.spad{box-shadow:0 0 0 2px #2fd1a0 inset,0 0 18px rgba(47,209,160,.5)!important}.cd.spad .nb{background:linear-gradient(90deg,#2fd1a0,#9af5d8)!important}.cd.spad .nb .fn,.cd.spad .nb .ln{color:#06231c!important}.cd.spad .rti{box-shadow:0 0 0 1.5px #2fd1a0}
 .rti{position:absolute;left:4.5%;top:17.5%;z-index:3;width:20%;min-width:15px;height:auto;aspect-ratio:1;padding:3%;box-sizing:border-box;border-radius:50%;background:rgba(10,27,61,.85);box-shadow:0 0 0 1.5px #f2c230;display:flex;align-items:center;justify-content:center}.rti svg{width:100%;height:100%}
 .rtb{position:absolute;left:6%;top:4%;z-index:3;padding:2px 6px;border-radius:5px;background:#f2c230;color:#0a1b3d;font:800 10px/1.2 'Barlow Condensed',Inter,sans-serif;letter-spacing:.08em}
 </style><style id="rotcss">#rot{display:none;position:fixed;inset:0;z-index:99999;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(600px 400px at 50% 30%,rgba(61,139,255,.25),transparent 70%),linear-gradient(180deg,#0b1019,#06080c);color:#fff;font:700 22px Inter,system-ui,sans-serif}
@@ -860,7 +861,8 @@ const EV=[
  {id:'prime',n:'Prime Time',ic:'star',m:'def',o:72,st:4,s:5,c:600,ch:3,yl:35,at:[650,485],tag:'Lights on',sub:'Big stage'},
  {id:'elite',n:'Elite Showdown',ic:'crown',m:'off',o:78,st:5,s:6,c:900,ch:3,yl:25,fg:1,at:[1060,330],tag:'Top tier',sub:'Elite opponents'},
  {id:'leg',n:'Legends Gauntlet',ic:'flame',m:'def',o:85,st:5,s:8,c:1500,ch:3,yl:25,at:[905,575],tag:'Legends only',sub:'Hardest test'}];
-const ITEMS={ring:'RTTC collectible',warm:'Warm-up collectible'};
+const SPSVG='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="27" width="7" height="13" rx="1.5" fill="#2fd1a0"/><rect x="17" y="20" width="7" height="20" rx="1.5" fill="#35e0b0"/><rect x="27" y="13" width="7" height="27" rx="1.5" fill="#46f0c0"/><path d="M38 6l2 4.3 4.7.6-3.4 3.2.9 4.6L38 16.4l-4.2 2.3.9-4.6-3.4-3.2 4.7-.6Z" fill="#f2c230"/><rect x="5" y="40" width="34" height="2.5" rx="1" fill="#cfe9e0"/></svg>';
+const ITEMS={spad:'Stat Padder collectible',ring:'RTTC collectible',warm:'Warm-up collectible'};
 const SHOP=[
  {k:'bronze',tab:'pk',n:'Bronze pack',d:'3 Bronze players, 52–65 OVR. Cheap depth for your bench.',tier:'Bronze',coins:500,o:()=>DRW([['Bronze',.88],['Silver',.12]])},
  {k:'pro',tab:'pk',n:'Pro pack',d:'The fan-favorite pack to fill your roster. 3 players, mostly Bronze and Silver with a shot at Gold or Elite.',tier:'Silver',coins:1500,cash:15,rib:'#1 item',rb:'b',feat:1,o:()=>[drawT([['Bronze',.30],['Silver',.40],['Gold',.28],['Elite',.02]]),...DRW([['Bronze',.55],['Silver',.38],['Gold',.07]],2)]},
@@ -887,6 +889,7 @@ const SETS=[
  {id:'rt3',tab:'pl',grp:'rttc',after:'rt2',art:'ring',n:'RTTC Champions Series',d:'Turn in 75 RTTC collectibles for the 90 OVR RTTC DT. You get 15 collectibles back. One per player.',req:[{item:'ring',q:75}],rw:{promo:1202,back:['ring',15]}},
  {id:'rt4',tab:'pl',grp:'rttc',after:'rt3',art:'ring',n:'RTTC Championship Game',d:'Turn in 100 RTTC collectibles for the 92 OVR RTTC C. You get 20 collectibles back. One per player.',req:[{item:'ring',q:100}],rw:{promo:1203,back:['ring',20]}},
  {id:'rt5',tab:'pl',grp:'rttc',after:'rt4',art:'leg',n:"IM GOING TO…",d:'Turn in all 4 RTTC players and 30 RTTC collectibles for the 94 OVR RTTC TE, who gives your whole lineup +5 Acceleration. All 4 players come back to you in the reward pack. One per player.',req:[...[1200,1201,1202,1203].map(pid=>({pid,q:1})),{item:'ring',q:30}],rw:{promo:1204,ret:1}},
+ {id:'sp1',tab:'pl',grp:'spad',art:'leg',n:'Stat Padder',d:'Turn in 4 Stat Padder collectibles for the 96 OVR Stat Padder WR with +5 Agility. Earn collectibles by finishing achievement tracks in your profile. One per player.',req:[{item:'spad',q:4}],rw:{promo:1300}},
  {id:'leg',tab:'pl',grp:'lg',art:'leg',n:'Legend chase',d:'Collect 5 Elite players and 25 Gold trophies for one of the game\'s 3 Legends. One per player.',req:[{tier:'Elite',q:5},{item:'trG',q:25}],rw:{pl:[90,93],leg:1}},
  {id:'qb',tab:'pl',grp:'lg',art:'qb',n:'Franchise QB',d:'Collect 3 quarterbacks of any tier and 5 Gold trophies for an 82+ quarterback.',req:[{pos:['QB'],q:3},{item:'trG',q:5}],rw:{pl:[80,87],pos:['QB']}}];
 const FSMSG='Full screen is blocked on this device inside the Claude app. Hide the menu for more room.';
@@ -928,7 +931,8 @@ const DB=(()=>{let sd=20261216;const rn=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(
  const CP=['QB','OT','WR','MLB','DE','CB','S','K'],uniq=()=>{let nm;do nm=pk(F2)+' '+pk(L2);while(used.has(nm));used.add(nm);return nm};
  TM.forEach((t,ti)=>out.push({pid:1000+ti,n:uniq(),pos:CP[ti],ovr:89,t:ti,num:1+Math.floor(rn()*99),cap:1}));
  out.push({pid:1100,n:uniq(),pos:'HB',ovr:95,t:3,num:22,cap:1,master:1});
- [[1200,'Dorian Vance','CB',87,1,24],[1201,'Malik Brennan','OG',88,5,66],[1202,'Theo Okafor','DT',90,2,97],[1203,'Cash Whitley','C',92,6,61],[1204,'Jaxon Reyes','TE',94,0,85]].forEach(([pid,n,pos,ovr,t,num])=>out.push({pid,n,pos,ovr,t,num,pr:'rttc'}));return out})();
+ [[1200,'Dorian Vance','CB',87,1,24],[1201,'Malik Brennan','OG',88,5,66],[1202,'Theo Okafor','DT',90,2,97],[1203,'Cash Whitley','C',92,6,61],[1204,'Jaxon Reyes','TE',94,0,85]].forEach(([pid,n,pos,ovr,t,num])=>out.push({pid,n,pos,ovr,t,num,pr:'rttc'}));
+ out.push({pid:1300,n:'Royce Delacroix',pos:'WR',ovr:96,t:4,num:11,pr:'spad'});return out})();
 const DBM=new Map(DB.map(d=>[d.pid,d]));
 const mk=(pos,ovr,t,leg)=>{if(!leg)ovr=Math.min(ovr,88);const POOL=DB.filter(d=>!d.cap&&!d.pr&&(leg||d.ovr<90)),T=tier(ovr);let L=POOL.filter(d=>(!pos||d.pos===pos)&&(t==null||d.t===t)&&tier(d.ovr)===T);if(!L.length)L=POOL.filter(d=>(!pos||d.pos===pos)&&(t==null||d.t===t));if(!L.length)L=POOL;
  const best=Math.min(...L.map(d=>Math.abs(d.ovr-ovr))),C=L.filter(d=>Math.abs(d.ovr-ovr)<=best+2),d=pick(C);return {id:S.nid++,pid:d.pid,n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num}};
@@ -1017,7 +1021,7 @@ function art(c){const t=TM[c.t],sk=SKIN[c.id%SKIN.length],id='g'+c.id;
 <path d="M37 42H63M38 49H62M50 42V57M41 42V54M59 42V54" stroke="#c8cdd2" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="30.5" cy="40" r="2.2" fill="#1c1f23"/><circle cx="69.5" cy="40" r="2.2" fill="#1c1f23"/>
 <ellipse cx="40" cy="25" rx="7" ry="4" fill="#fff" opacity=".35" transform="rotate(-30 40 25)"/></svg>`}
 function card(c,st=''){const [f,...l]=c.n.split(' '),T=tier(c.ovr),b=bst(c),k=ti(c.ovr);
- return `<div class="cw"${st}><div class="cd ${T}${c.pr?' rttc':''}"><div class="pt">${art(c)}</div>${c.pr?`<div class="rti" aria-label="RTTC">${EIC.ring}</div>`:''}${c.cap?'<div class="capb">C</div>':`<div class="sh">${SHIELD(TM[c.t].c)}</div>`}<div class="ov"><b>${c.ovr}</b><span>${c.pos}</span></div>${c.pid===TBP?'<div class="bs">TEAM +5 ACCELERATION</div>':''}${capAt(c)?`<div class="bs">+5 ${capAt(c).toUpperCase()}${b?` · +${b}% COINS/XP`:''}</div>`:b?`<div class="bs">+${b}% coins +${b}% XP</div>`:''}<div class="nb"><span class="fn">${esc(f)}</span><span class="ln">${esc(l.join(' '))}</span></div><div class="tq">${'<i></i>'.repeat(Math.max(1,Math.min(3,k)))}</div></div></div>`}
+ return `<div class="cw"${st}><div class="cd ${T}${c.pr?' '+c.pr:''}"><div class="pt">${art(c)}</div>${c.pr?`<div class="rti" aria-label="${c.pr==='spad'?'Stat Padder':'RTTC'}">${c.pr==='spad'?SPSVG:EIC.ring}</div>`:''}${c.cap?'<div class="capb">C</div>':`<div class="sh">${SHIELD(TM[c.t].c)}</div>`}<div class="ov"><b>${c.ovr}</b><span>${c.pos}</span></div>${c.pid===TBP?'<div class="bs">TEAM +5 ACCELERATION</div>':''}${capAt(c)?`<div class="bs">+5 ${capAt(c).toUpperCase()}${b?` · +${b}% COINS/XP`:''}</div>`:b?`<div class="bs">+${b}% coins +${b}% XP</div>`:''}<div class="nb"><span class="fn">${esc(f)}</span><span class="ln">${esc(l.join(' '))}</span></div><div class="tq">${'<i></i>'.repeat(Math.max(1,Math.min(3,k)))}</div></div></div>`}
 function packArt(it){const T=it.tier,tc={Bronze:'#c07a42',Silver:'#c9d0d7',Gold:'#f0b92a',Elite:'#e0262c',Legend:'#a46af5'}[T];const word=it.n.replace(/ pack| bundle/i,'').toUpperCase();
  const one=(x,y,s,lab)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-38" y="-52" width="76" height="104" rx="6" fill="url(#pf${it.k})" stroke="#e8edf1" stroke-width="2"/><rect x="-32" y="-46" width="64" height="66" rx="3" fill="#1c2026"/><circle cx="0" cy="-14" r="26" fill="${tc}" opacity=".35"/>
 <path d="M-24 20Q-22 2 -10 -2L10 -2Q22 2 24 20Z" fill="${tc}"/><circle cx="0" cy="-16" r="11" fill="${tc}"/><path d="M-10 -2L-24 -28M10 -2L24 -28" stroke="${tc}" stroke-width="7" stroke-linecap="round"/>
@@ -1042,7 +1046,7 @@ function evArt(e){const t=TM[EV.indexOf(e)%TM.length],c={id:900+EV.indexOf(e),t:
 
 /* ---------- header ---------- */
 function hdrHTML(){const home=cur==='home';
- const left=home?`<div class="badge" aria-label="Team overall">${SHIELD('#1f4f9a')}<b id="hB">${team()}</b></div><div class="chip lvc"><div class="lb"><span id="hL">LV 1</span><em id="hX">0/600</em></div><div class="bar g"><i id="hXb"></i></div></div>`
+ const left=home?`<div class="badge" data-a="profile" role="button" tabindex="0" aria-label="Your profile" style="cursor:pointer;position:relative">${SHIELD('#1f4f9a')}<b id="hB">${team()}</b>${(()=>{try{return achReady()?'<i class="adot" style="position:absolute;top:2px;right:2px"></i>':''}catch(e){return ''}})()}</div><div class="chip lvc"><div class="lb"><span id="hL">LV 1</span><em id="hX">0/600</em></div><div class="bar g"><i id="hXb"></i></div></div>`
   :`<button class="back" data-a="go" data-v="home" aria-label="Back to home">«</button><h1 class="ttl">${TTL[cur]}</h1>`;
  const right=home?`<button class="chip ibtn dark" data-a="mail" aria-label="Inbox">${I.mail}<span class="n" id="hM"></span></button><button class="chip ibtn dark" data-a="settings" aria-label="Settings">${I.gear}</button>`
   :`<button class="help" data-a="help" aria-label="Help">?</button>`;
@@ -1222,6 +1226,7 @@ function finish(){let h='',got=null,won=false;const bo=1+boost()/100;
   h=`<h3>${win?'Victory':'Defeat'}${ot?' in overtime':''}</h3><p class="big">${M.me}–${M.them}</p><div class="rwl"><span>${I.coin}+${fmt(c)}</span></div>`}
  if(got)h+=`<p style="font-size:20px">Bonus player drop!</p><div style="max-width:150px">${card(got)}</div>`;
  sfx(won?'coin':'lose');if(got&&got.ovr>=80)sfx('rare');
+ try{gStat(won,M)}catch(e){}
  M=null;G=null;save();modal(`<div class="box dkb ${won?'win':''}">${h}<div class="acts"><button class="pri" data-a="close">Done</button></div></div>`);hdr()}
 
 /* ---------- pack opening ---------- */
@@ -1310,7 +1315,7 @@ const SKL={QB:['Throw power','Throw acc short','Throw acc mid','Throw acc deep']
 const PHY={QB:[-8,-15,-10,-8,5],HB:[6,-8,6,6,-2],WR:[8,-18,6,7,-2],TE:[-2,0,-5,-2,0],OL:[-30,10,-25,-25,0],DL:[-15,10,-15,-10,-2],LB:[-4,2,-4,-3,2],CB:[8,-15,5,7,0],S:[4,-6,2,4,2],K:[-25,-20,-20,-20,0]};
 const PHN=['Speed','Strength','Agility','Acceleration','Awareness'];
 const CAPB={QB:'Throw acc deep',OT:'Pass block',WR:'Route running',DE:'Strength',CB:'Man coverage',MLB:'Hit power',S:'Zone coverage',K:'Kick power'};
-const capAt=c=>!c||!c.cap?null:c.pid===1100?'Speed':c.ovr<90?CAPB[c.pos]:null;
+const capAt=c=>!c?null:c.pid===1300?'Agility':!c.cap?null:c.pid===1100?'Speed':c.ovr<90?CAPB[c.pos]:null;
 const TBP=1204;const hasTB=()=>{try{return ['off','def','spec'].some(g=>S.lu[g].some(id=>{const x=byId(id);return x&&x.pid===TBP}))}catch(e){return false}};
 const tbOn=c=>!!c&&c.id>0&&inLU(c.id)&&byId(c.id)===c&&hasTB();
 function attrs(c){const g=PG(c.pos),rn=srand((c.pid?c.pid*104729:c.id*7919)+c.ovr*31),cl=v=>Math.max(25,Math.min(99,Math.round(v)));
@@ -1325,7 +1330,8 @@ const canUp=(g,i)=>{const cur=byId(S.lu[g][i]);return S.cards.some(x=>!inLU(x.id
 const benchN=()=>S.cards.filter(c=>!inLU(c.id)).length;
 const UPARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e0262c" stroke="#fff" stroke-width="1.5"/><path d="M7 12l5-4.5 5 4.5M7 16.5l5-4.5 5 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TRC={trB:['#c07a42','#6b4022','Bronze'],trS:['#d9dee3','#6b737b','Silver'],trG:['#f2c230','#8a6410','Gold']};
-function itemArt(k){if(TRC[k]){const [a,b]=TRC[k];return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#15171a"/><path d="M0 100L40 0H55L20 100Z" fill="#fff" opacity=".05"/><g transform="translate(50 50)"><path d="M-24 -32H24V-12A24 24 0 0 1 -24 -12Z" fill="${a}" stroke="${b}" stroke-width="2"/><path d="M-24 -26H-36C-36 -10 -28 -6 -20 -6M24 -26H36C36 -10 28 -6 20 -6" fill="none" stroke="${a}" stroke-width="5"/><rect x="-5" y="10" width="10" height="14" fill="${a}"/><rect x="-18" y="24" width="36" height="9" rx="2" fill="${a}" stroke="${b}"/><ellipse cx="-10" cy="-22" rx="5" ry="9" fill="#fff" opacity=".45"/></g></svg>`}
+function itemArt(k){if(k==='spad')return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#0f1f1c"/><path d="M0 100L40 0H55L20 100Z" fill="#fff" opacity=".05"/><g transform="translate(14 12) scale(1.5)">${SPSVG.replace('<svg viewBox','<svg width="48" height="48" viewBox')}</g></svg>`;
+ if(TRC[k]){const [a,b]=TRC[k];return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#15171a"/><path d="M0 100L40 0H55L20 100Z" fill="#fff" opacity=".05"/><g transform="translate(50 50)"><path d="M-24 -32H24V-12A24 24 0 0 1 -24 -12Z" fill="${a}" stroke="${b}" stroke-width="2"/><path d="M-24 -26H-36C-36 -10 -28 -6 -20 -6M24 -26H36C36 -10 28 -6 20 -6" fill="none" stroke="${a}" stroke-width="5"/><rect x="-5" y="10" width="10" height="14" fill="${a}"/><rect x="-18" y="24" width="36" height="9" rx="2" fill="${a}" stroke="${b}"/><ellipse cx="-10" cy="-22" rx="5" ry="9" fill="#fff" opacity=".45"/></g></svg>`}
  if(k.startsWith('cap')){const t=TM[+k.slice(3)];return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${t.c}"/><rect width="100" height="100" fill="#000" opacity=".35"/><g transform="translate(25 14) scale(1.25)">${SHIELD(t.c).replace('<svg','<svg width="40" height="46"')}</g><rect x="6" y="6" width="20" height="18" rx="2" fill="#f2c230"/><text x="16" y="21" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#1c1f23">C</text><g fill="#fff">${[30,42,54,66].map(x=>`<path transform="translate(${x} 82)" d="M0-5l1.5 3.3 3.6.4-2.7 2.4.8 3.6L0 2.9-3.2 4.7l.8-3.6-2.7-2.4 3.6-.4Z"/>`).join('')}</g></svg>`}
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#15171a"/><g transform="translate(14 12) scale(1.5)">${EIC[k==='ring'?'ring':'watch'].replace('<svg viewBox="0 0 48 48">','<svg width="48" height="48" viewBox="0 0 48 48">')}</g></svg>`}
 function curCard(x){const c=!!x.coins;return `<div class="cw"><div class="cd ${c?'Gold':'Silver'} itm cur"><div class="pt" style="background:#15171a;display:grid;place-items:center"><div style="transform:scale(3.2)">${c?I.coin:I.cash}</div></div><div class="bs cl">${c?'Coins':'Cash'}</div><div class="nb"><span class="fn">Reward</span><span class="ln">${c?fmt(x.coins):fmt(x.cash)}</span></div></div></div>`}
@@ -1366,7 +1372,7 @@ const reqOk=(q,c)=>!inLU(c.id)&&(q.pid?c.pid===q.pid:true)&&(!q.cap||(c.cap&&!c.
 function setSt(s){const used=new Set();let have=0,need=0;
  s.req.forEach(q=>{need+=q.q;if(q.item)have+=Math.min(q.q,S.items[q.item]||0);else{const c=S.cards.filter(x=>!used.has(x.id)&&reqOk(q,x)).sort((a,b)=>a.ovr-b.ovr).slice(0,q.q);c.forEach(x=>used.add(x.id));have+=c.length}});
  const cl=s.per?S.setd[s.id]===pEnd(s.per).toDateString():(!s.rep&&S.setd[s.id]);return{have,need,ok:have>=need&&!cl,claimed:!!cl}}
-const GRP=[{g:'tm',n:'Teams',d:'These sets require Bronze and Silver players and Trophies to earn a team\'s Gold player and Captain item.'},{g:'cp',n:'Captains',d:'These sets require Captain items along with members of each team for special Captain players that boost their teammates.'},{g:'rttc',n:'Road to the Championship',d:'Promo: trade RTTC collectibles from the Road to the Championship event for RTTC players, then combine all 4 for the 94 OVR RTTC TE.'},{g:'lg',n:'Legends',d:'These sets require Elite players and Gold trophies for the rarest players in the game.'}];
+const GRP=[{g:'tm',n:'Teams',d:'These sets require Bronze and Silver players and Trophies to earn a team\'s Gold player and Captain item.'},{g:'cp',n:'Captains',d:'These sets require Captain items along with members of each team for special Captain players that boost their teammates.'},{g:'rttc',n:'Road to the Championship',d:'Promo: trade RTTC collectibles from the Road to the Championship event for RTTC players, then combine all 4 for the 94 OVR RTTC TE.'},{g:'spad',n:'Stat Padder',d:'Promo: earn Stat Padder collectibles by finishing the achievement tracks in your profile (tap your team badge). Trade 4 for the 96 OVR WR.'},{g:'lg',n:'Legends',d:'These sets require Elite players and Gold trophies for the rarest players in the game.'}];
 const setLock=s=>s.after&&!(S.setd||{})[s.after];
 function setCard2(s){const st=setStat2(s),e=s.per?pEnd(s.per):null;
  const lk=setLock(s);return `<div class="sc2 ${st.claimed?'done':''}${lk?' lock':''}" data-a="set" data-id="${s.id}" tabindex="0" role="button"><div class="im">${s.art==='team'||s.art==='cap'?teamBanner(s):setArt(s)}${s.info?'':''}${s.rep?`<span class="rep">${I.rep}Repeatable</span>`:''}${lk?`<span class="lkb">🔒 Locked</span>`:''}${st.claimed?`<span class="cmpl">${s.per?'Done this '+(s.per==='week'?'week':'month'):'Completed!'}</span>`:''}</div>
@@ -1743,6 +1749,7 @@ function endPlay(r){const L=LV;if(L.st!=='play')return;L.st='post';L.pt=0;
  const off=G.mode==='off',good=off?(r.y>0&&!r.to&&r.k!=='inc'):(r.to||r.y<=1);
  const t=r.k==='td'?null:r.k==='int'?['INTERCEPTION',off?'bad':'great']:r.k==='fum'?['FUMBLE',off?'bad':'great']:r.k==='sack'?['SACK',off?'bad':'great']:r.k==='inc'?(L.bnr&&L.bnr.t==='BROKEN UP'?null:['INCOMPLETE',off?'bad':'good']):[`${r.y>0?'+':''}${r.y} YDS`,good?'good':'bad'];
  if(t)banner(t[0],t[1],1.1);
+ try{pStat(r)}catch(e){}
  lvRecord(r)}
 function lvRecord(r){const L=LV,dr=M.pbp[M.pbp.length-1];dr.rows.push({dd:dn(),n:L.play.n,t:PT[L.play.t],x:r.t,s:G.yl,y:r.to?0:r.y,c:r.to?'to':r.k==='td'?'td':r.y>0?'up':'dn'})}
 
@@ -1772,6 +1779,7 @@ function lvSim(){const L=LV;if(!L||L.st!=='call')return;L.sim=true;let n=0;
  while(!G.done&&n++<40){const off=G.mode==='off',o=off?aiOffT():aiOffT(),d=pick(['run','pass','pass','blitz']);const r=res(o,d,edge());
   const pl=pick(PLAYS.filter(p=>p.t===(o==='deep'?'long':o)));L.play=pl;
   const rr={k:r.k==='inc'?'inc':r.k==='sack'?'sack':r.k==='int'?'int':r.k==='fum'?'fum':'run',y:r.y,to:r.to,t:'(sim) '+r.t};lvRecord(rr);
+  try{pStat({...rr,k:rr.k==='run'&&!r.to&&G.yl+r.y>=100?'td':rr.k},o!=='run')}catch(e){}
   if(!r.to&&G.yl+r.y>=100){G.yl=100;lvEnd('td');break}
   if(off&&G.down===4&&G.yl>=60&&M.fg!==0&&G.togo>2){const ok=R()<kp(G.yl,1);lvRow(`(sim) ${117-G.yl}-yd field goal ${ok?'GOOD':'NO GOOD'}`);lvEnd(ok?'fg':'fail');break}
   lvApply(rr);if(L.st==='kick'){const ok=R()<kp(G.yl,0);L.kk=null;lvRow(`(sim) They try a ${117-G.yl}-yd field goal… ${ok?'GOOD':'NO GOOD'}`);lvEnd(ok?'fg':'stop');break}}
@@ -2153,6 +2161,50 @@ Object.assign(A,{
 (function(){const st=document.createElement('style');st.textContent='.pwa [data-a="fullscr"]{display:none!important}html.pwa,html.pwa body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}html.pwa textarea{-webkit-user-select:text;user-select:text}';document.head.appendChild(st)})();
 
 /*/pwa*/
+/*stats*/
+/* Career stats + profile */
+const ST0={gp:0,w:0,l:0,evw:0,sw:0,pts:0,att:0,cmp:0,py:0,ptd:0,int:0,sk:0,car:0,ry:0,rtd:0,fum:0,tk:0,dsk:0,dint:0,dff:0,pd:0,packs:0};
+const pfSt=()=>{S.st=Object.assign({},ST0,S.st||{});S.st.cmax=Math.max(S.st.cmax||0,S.cards.length);return S.st};
+const ACH=[{id:'py',n:'Passing yards',k:'py',t:[500,1500,3000,5000]},{id:'ry',n:'Rushing yards',k:'ry',t:[250,750,1500,2500]},{id:'cards',n:'Cards collected',k:'cmax',t:[50,100,200,350]},{id:'gp',n:'Games played',k:'gp',t:[10,25,50,100]}];
+const ARW=[{coins:5000},{coins:15000,cash:10},{pl:[84,87],cash:25},{spad:1,coins:50000}];
+const arwTxt=w=>[w.spad?'Stat Padder collectible':'',w.pl?'Elite player':'',w.coins?fmt(w.coins)+' coins':'',w.cash?w.cash+' cash':''].filter(Boolean).join(' + ');
+const achDone=a=>(S.ach||{})[a.id]||0;const achReady=()=>ACH.some(a=>{const i=achDone(a);return i<a.t.length&&(pfSt()[a.k]||0)>=a.t[i]});
+let PTAB='stats';
+function pStat(r,pf){const L=LV,s=pfSt(),off=G.mode==='off';if(!r||!r.k)return;const y=r.y||0,pass=pf!==undefined?pf:!!L.catchTxt;
+ if(off){if(r.k==='inc'){s.att++}else if(r.k==='int'){s.att++;s.int++}else if(r.k==='sack'){s.sk++}else if(r.k==='fum'){s.fum++}
+  else if(['catch','run','oob','td'].includes(r.k)){if(pass){s.att++;s.cmp++;s.py+=y;if(r.k==='td')s.ptd++}else{s.car++;s.ry+=y;if(r.k==='td')s.rtd++}}}
+ else{if(r.k==='sack')s.dsk++;else if(r.k==='int')s.dint++;else if(r.k==='fum')s.dff++;else if(r.k==='inc')s.pd++;
+  if(r.by&&r.by.mine&&['catch','run','sack'].includes(r.k))s.tk++}}
+function gStat(won,m){const s=pfSt();s.gp++;if(won)s.w++;else s.l++;if(m&&m.kind==='ev'){if(won)s.evw++}else if(won)s.sw++;if(m&&m.kind!=='ev')s.pts+=m.me||0}
+{const _op=A.openpk;A.openpk=(...a)=>{pfSt().packs++;return _op(...a)}}
+const pfP=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+function profHTML(){const s=pfSt(),nm=(window.ggUser&&ggUser())||'Guest',L=lvl(),x=S.xp%600,ss=S.season;
+ const T=(v,l)=>`<div class="pft"><b>${v}</b><span>${l}</span></div>`;
+ const R=(l,v)=>`<div class="pfr"><span>${l}</span><b>${v}</b></div>`;
+ const done=Object.keys(S.setd||{}).length;
+ return `<div class="box panel pfbox"><div class="pfh"><div class="pfbd">${SHIELD('#1f4f9a')}</div><div class="pfn"><h3>${esc(nm)}</h3><div class="pfl"><span>Level ${L}</span><em>${x}/600 XP</em></div><div class="bar g"><i style="width:${x/6}%"></i></div></div><button class="mhx" data-a="close" aria-label="Close">✕</button></div>
+ <div class="ptabs"><button class="${PTAB==='stats'?'on':''}" data-a="ptab" data-t="stats">Stats</button><button class="${PTAB==='ach'?'on':''}" data-a="ptab" data-t="ach">Achievements${achReady()?' <i class="adot"></i>':''}</button></div>
+ ${PTAB==='ach'?achHTML()+'</div>':''}
+ ${PTAB==='ach'?'':`<div class="pfg">${T(team(),'Team OVR')}${T(fmt(S.cards.length),'Cards')}${T(done,'Sets done')}${T(fmt(s.packs),'Packs opened')}${T(`${ss.w}–${ss.l}`,'Season record')}${T(`${s.w}–${s.l}`,'All games')}</div>
+ <div class="pfc"><div><h4>Games</h4>${R('Played',fmt(s.gp))}${R('Wins',fmt(s.w))}${R('Win rate',pfP(s.w,s.gp))}${R('Event wins',fmt(s.evw))}${R('Season wins',fmt(s.sw))}${R('Season points',fmt(s.pts))}</div>
+ <div><h4>Offense</h4>${R('Pass yards',fmt(s.py))}${R('Pass TD',fmt(s.ptd))}${R('Completions',`${fmt(s.cmp)}/${fmt(s.att)} (${pfP(s.cmp,s.att)})`)}${R('Interceptions thrown',fmt(s.int))}${R('Rush yards',fmt(s.ry))}${R('Rush TD',fmt(s.rtd))}${R('Times sacked',fmt(s.sk))}${R('Fumbles lost',fmt(s.fum))}</div>
+ <div><h4>Defense</h4>${R('Tackles',fmt(s.tk))}${R('Sacks',fmt(s.dsk))}${R('Interceptions',fmt(s.dint))}${R('Forced fumbles',fmt(s.dff))}${R('Passes defended',fmt(s.pd))}</div></div>
+ <p class="pfnote">Stats count from your games played after this update.</p></div>`}`}
+function achHTML(){const s=pfSt();return `<div class="ach">${ACH.map(a=>{const i=achDone(a),v=s[a.k]||0,fin=i>=a.t.length,goal=fin?a.t[a.t.length-1]:a.t[i],prev=i?a.t[i-1]:0,ok=!fin&&v>=goal,w=fin?100:Math.min(100,(v-prev)/(goal-prev)*100);
+ return `<div class="acr ${fin?'fin':''}"><div class="act"><b>${a.n}</b><span>${fin?'Complete':`Tier ${i+1}/${a.t.length}`}</span></div><div class="acb"><div class="bar g"><i style="width:${Math.max(0,w)}%"></i></div><em>${fmt(Math.min(v,goal))} / ${fmt(goal)}</em></div><div class="acw">${fin?'<span class="acdn">✓ Done</span>':`<small>${arwTxt(ARW[i])}</small><button class="${ok?'pri':''}" data-a="achc" data-id="${a.id}" ${ok?'':'disabled'}>Claim</button>`}</div></div>`}).join('')}<p class="pfnote">Finish all 4 tiers of a track to earn a Stat Padder collectible. Trade 4 collectibles in Sets → Players → Stat Padder for the 96 OVR WR.</p></div>`}
+A.profile=()=>{modal(profHTML())};
+A.ptab=d=>{PTAB=d.t;modal(profHTML())};
+A.achc=d=>{const a=ACH.find(x=>x.id===d.id),i=achDone(a),s=pfSt();if(!a||i>=a.t.length||(s[a.k]||0)<a.t[i])return;
+ S.ach=S.ach||{};S.ach[a.id]=i+1;const w=ARW[i],items=[];if(w.coins)items.push({coins:w.coins});if(w.cash)items.push({cash:w.cash});if(w.pl)items.push({c:mk(null,ri(w.pl[0],w.pl[1]))});if(w.spad)items.push({k:'spad'});
+ S.unop.push({k:'reward',n:`${a.n} tier ${i+1} reward`,items});save();closeM();hdr();sealed(S.unop.length-1)};
+{const c=document.createElement('style');c.textContent=`.pfbox{max-width:760px}.pfh{display:flex;align-items:center;gap:14px;margin-bottom:12px}.pfbd{position:relative;width:58px;flex:none}.pfbd svg{width:100%;height:auto;display:block}.pfbd b{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 19px 'Barlow Condensed',sans-serif;color:#fff}.pfn{flex:1;min-width:0}.pfn h3{margin:0 0 4px;font-size:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfl{display:flex;justify-content:space-between;font:600 13px Inter,sans-serif;color:#9fb0cc;margin-bottom:5px}.pfl em{font-style:normal}.pfh .mhx{position:static;flex:none}
+.pfg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}.pft{padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);text-align:center}.pft b{display:block;font:800 22px 'Barlow Condensed',sans-serif;color:#fff}.pft span{font:600 11px Inter,sans-serif;color:#8a9ab5;text-transform:uppercase;letter-spacing:.04em}
+.pfc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pfc>div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.pfc h4{margin:0 0 6px;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7fb2ff}.pfr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font:500 13px Inter,sans-serif;color:#b8c6dd}.pfr:last-child{border:0}.pfr b{color:#fff;font-weight:700;white-space:nowrap}.pfnote{margin:10px 0 0;font:500 12px Inter,sans-serif;color:#7d8ba3}
+.ptabs{display:flex;gap:6px;margin:0 0 12px}.ptabs button{flex:1;min-height:40px;border-radius:999px;font:700 15px Inter,sans-serif}.ptabs button.on{background:linear-gradient(180deg,#3d8bff,#2563eb);color:#fff;border-color:transparent}.adot,.badge .adot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 6px #ff4d4d;vertical-align:middle}
+.ach{display:flex;flex-direction:column;gap:8px}.acr{display:grid;grid-template-columns:150px 1fr 230px;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.acr.fin{opacity:.65}.act b{display:block;font:700 15px Inter,sans-serif;color:#fff}.act span{font:600 12px Inter,sans-serif;color:#8a9ab5}.acb{display:flex;flex-direction:column;gap:4px}.acb em{font:600 12px Inter,sans-serif;font-style:normal;color:#b8c6dd}.acw{display:flex;align-items:center;justify-content:flex-end;gap:8px}.acw small{font:600 12px/1.3 Inter,sans-serif;color:#ffd166;text-align:right}.acw button{min-height:38px;padding:0 16px}.acdn{font:700 14px Inter,sans-serif;color:#4ade80}
+@media (max-width:700px){.acr{grid-template-columns:1fr}.acw{justify-content:space-between}}
+@media (max-width:700px){.pfg{grid-template-columns:repeat(3,minmax(0,1fr))}.pfc{grid-template-columns:1fr}}`;document.head.appendChild(c)}
+/*/stats*/
 /*news*/
 /* What's new (patch notes) */
 const NOTES=[
@@ -2165,7 +2217,9 @@ const NOTES=[
  {id:7,d:'Dec 17',t:'RTTC refund',l:['The first 4 RTTC sets now give back 20% of the collectibles you turn in','RTTC players upgraded: 87 CB, 88 OG, 90 DT, 92 C','IM GOING TO… now also needs 30 RTTC collectibles']},
  {id:8,d:'Dec 17',t:'RTTC unlocks',l:['RTTC sets now unlock in order: finish one to open the next']},
  {id:9,d:'Dec 17',t:'New Captain Kicker',l:['The TE Captain is now an 89 OVR Kicker with +5 Kick power. If you own him, he updates automatically']},
- {id:10,d:'Dec 17',t:'Attribute balance',l:['Player stats now stay close to their overall: cards under 90 top out at +1 over their OVR, with a few rare standouts at +2 or +3','90 to 94 OVR cards can reach +5 over their OVR, and 95+ cards are uncapped','Captain and team boosts still add on top']}
+ {id:10,d:'Dec 17',t:'Attribute balance',l:['Player stats now stay close to their overall: cards under 90 top out at +1 over their OVR, with a few rare standouts at +2 or +3','90 to 94 OVR cards can reach +5 over their OVR, and 95+ cards are uncapped','Captain and team boosts still add on top']},
+ {id:11,d:'Dec 17',t:'Your profile',l:['Tap your team badge in the top left to open your profile: username, level and career stats','Stats now track passing, rushing and defense from every game you play','Set screens no longer slide under the iPhone camera']},
+ {id:12,d:'Dec 17',t:'Stat Padder promo',l:['New Achievements tab in your profile: Passing yards, Rushing yards, Cards collected and Games played','Each track has 4 reward tiers, and the last tier gives a Stat Padder collectible','Trade 4 Stat Padder collectibles for the 96 OVR Stat Padder WR with +5 Agility (Sets → Players)']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
@@ -2317,6 +2371,7 @@ A.onref=()=>{beat().then(onLoad);draw()};
 /* one-time developer gifts, by account name */
 function devGift(){const a=getA();if(!a||typeof S!=='object'||!S)return;const n=(a.name||'').toLowerCase();
  if(n==='jdidio1'&&!S.gRttc1){S.gRttc1=1;S.items=S.items||{};S.items.ring=(S.items.ring||0)+220;save();try{hdr();draw()}catch(e){}toast('Developer gift: 220 RTTC collectibles added');if(enabled)push()}}
+window.ggUser=()=>{const a=getA();return a&&a.name};
 /* start */
 if(enabled)
 {const a=getA();
