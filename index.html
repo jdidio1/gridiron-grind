@@ -263,7 +263,7 @@ main{max-width:1400px;margin:auto;padding:12px 10px calc(30px + env(safe-area-in
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 
 /* pack opening */
-.po{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+.po{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
  background:radial-gradient(ellipse at 50% 120%,rgba(60,120,220,.35),transparent 55%),repeating-linear-gradient(100deg,transparent 0 60px,rgba(255,255,255,.03) 60px 64px),linear-gradient(#07090c,#0d1420 45%,#0a0c10 46%,#111722)}
 .po::before{content:"";position:fixed;left:0;right:0;top:56%;height:44%;background:repeating-linear-gradient(90deg,transparent 0 12%,rgba(120,170,255,.06) 12% 13%),linear-gradient(transparent,rgba(30,60,120,.25));transform:perspective(400px) rotateX(55deg);transform-origin:top;pointer-events:none}
 .po>h2{margin-top:auto}.pacts{margin-bottom:auto}
@@ -954,7 +954,7 @@ const inLU=id=>S.lu.off.includes(id)||S.lu.def.includes(id)||S.lu.spec.includes(
 function gr(g){const a=S.lu[g].map(id=>(byId(id)||{ovr:40}).ovr);return Math.round(a.reduce((x,y)=>x+y,0)/a.length)+capBonus(g)}
 const team=()=>Math.round(gr('off')*.4+gr('def')*.4+gr('spec')*.2);
 const lvl=()=>Math.floor(S.xp/600)+1;
-const maxS=()=>Math.min(40,19+lvl());
+const maxS=()=>45;
 const bst=c=>c.ovr>=90&&!c.pr?3:0;
 const boost=()=>Math.min(50,[...new Set([...S.lu.off,...S.lu.def,...S.lu.spec])].reduce((a,id)=>a+(byId(id)?bst(byId(id)):0),0));
 function regen(){const now=Date.now(),mx=maxS();if(S.stam>=mx){S.last=now;return}const n=Math.floor((now-S.last)/PER);if(n>0){S.stam=Math.min(mx,S.stam+n);S.last+=n*PER}
@@ -1050,7 +1050,7 @@ function hdrHTML(){const home=cur==='home';
   :`<button class="back" data-a="go" data-v="home" aria-label="Back to home">«</button><h1 class="ttl">${TTL[cur]}</h1>`;
  const right=home?`<button class="chip ibtn dark" data-a="mail" aria-label="Inbox">${I.mail}<span class="n" id="hM"></span></button><button class="chip ibtn dark" data-a="settings" aria-label="Settings">${I.gear}</button>`
   :`<button class="help" data-a="help" aria-label="Help">?</button>`;
- return `<div class="tb ${home?'':'sub'}">${left}<div class="chip stc">${I.flame.replace('<svg','<svg class="ico"')}<div><div class="lb"><span>Stamina</span><em id="hS">0/0</em></div><div class="bar y"><i id="hSb"></i></div></div><span class="tmr" id="hT"></span></div>
+ return `<div class="tb ${home?'':'sub'}">${left}<div class="chip stc" data-a="stamref" role="button" tabindex="0" aria-label="Stamina: tap to refill" style="cursor:pointer">${I.flame.replace('<svg','<svg class="ico"')}<div><div class="lb"><span>Stamina</span><em id="hS">0/0</em></div><div class="bar y"><i id="hSb"></i></div></div><span class="tmr" id="hT"></span></div>
 <div class="chip cnc">${I.coin.replace('<svg','<svg class="ico"')}<div><div class="lb">Coins</div><div class="v" id="hC">0</div></div></div>
 <div class="chip cnc ksh">${I.cash.replace('<svg','<svg class="ico"')}<div><div class="lb">Cash</div><div class="v" id="hK">0</div></div></div>${right}</div>`}
 const TTL={home:'Gridiron Grind',season:'Season',sets:'Sets',team:'My team',store:'Store',auction:'Auction house',catalog:'Player catalog'};
@@ -1082,7 +1082,7 @@ function evPanel(e){const p=S.evp[e.id]||0,fw=evFW(e),got=S.evw[e.id],can=S.stam
 <div class="rr">${I.coin}${fmt(e.c)}<span class="fw ${got?'':''}" style="${got?'opacity:.45':''}">+${fmt(fw[0])}<small>FIRST<br>WIN</small></span></div>
 <div class="rr"><span class="x">XP</span>${e.s*20}<span class="fw" style="${got?'opacity:.45':''}">+${fw[1]}<small>FIRST<br>WIN</small></span></div>
 <div class="rr">${e.item?I.pack.replace('<svg','<svg style="filter:invert(1)"')+ITEMS[e.item]:I.pack.replace('<svg','<svg style="filter:invert(1)"')+'Chance at a player'}</div></div></div>
-<div class="evd">${evDesc(e)}${can?'':`<br><span style="color:#d4262c">Not enough stamina. It refills 1 every 3 minutes.</span>`}</div></div>`}
+<div class="evd">${evDesc(e)}${can?'':`<br><span style="color:#d4262c">Not enough stamina. It refills 1 every 3 minutes.</span><br><button class="pri" data-a="stamref" style="margin-top:8px">Refill for 50 cash</button>`}</div></div>`}
 
 /* ---------- sets ---------- */
 const match=(q,c)=>(!q.tier||tier(c.ovr)===q.tier)&&(!q.pos||q.pos.includes(c.pos))&&(q.team===undefined||c.t===q.team);
@@ -2204,6 +2204,9 @@ A.achc=d=>{const a=ACH.find(x=>x.id===d.id),i=achDone(a),s=pfSt();if(!a||i>=a.t.
 .ach{display:flex;flex-direction:column;gap:8px}.acr{display:grid;grid-template-columns:150px 1fr 230px;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.acr.fin{opacity:.65}.act b{display:block;font:700 15px Inter,sans-serif;color:#fff}.act span{font:600 12px Inter,sans-serif;color:#8a9ab5}.acb{display:flex;flex-direction:column;gap:4px}.acb em{font:600 12px Inter,sans-serif;font-style:normal;color:#b8c6dd}.acw{display:flex;align-items:center;justify-content:flex-end;gap:8px}.acw small{font:600 12px/1.3 Inter,sans-serif;color:#ffd166;text-align:right}.acw button{min-height:38px;padding:0 16px}.acdn{font:700 14px Inter,sans-serif;color:#4ade80}
 @media (max-width:700px){.acr{grid-template-columns:1fr}.acw{justify-content:space-between}}
 @media (max-width:700px){.pfg{grid-template-columns:repeat(3,minmax(0,1fr))}.pfc{grid-template-columns:1fr}}`;document.head.appendChild(c)}
+A.stamref=()=>{const m=maxS();if(S.stam>=m){toast('Stamina is already full');return}
+ modal(`<div class="box panel" style="max-width:440px"><h3>Refill stamina?</h3><p style="font:500 16px/1.45 Inter,sans-serif;color:#c9d6ea">Fill your stamina bar to ${m}/${m} right now for <b style="color:#4ade80">50 cash</b>. You have ${fmt(S.cash)} cash.</p><div class="acts"><button class="pri" data-a="stamgo" ${S.cash<50?'disabled':''}>Refill for 50 cash</button><button data-a="close">Not now</button></div></div>`)};
+A.stamgo=()=>{if(S.cash<50){toast('Not enough cash');return}S.cash-=50;S.stam=maxS();save();closeM();hdr();try{draw()}catch(e){}sfx('coin');toast('Stamina refilled')};
 /*/stats*/
 /*news*/
 /* What's new (patch notes) */
@@ -2219,7 +2222,8 @@ const NOTES=[
  {id:9,d:'Dec 17',t:'New Captain Kicker',l:['The TE Captain is now an 89 OVR Kicker with +5 Kick power. If you own him, he updates automatically']},
  {id:10,d:'Dec 17',t:'Attribute balance',l:['Player stats now stay close to their overall: cards under 90 top out at +1 over their OVR, with a few rare standouts at +2 or +3','90 to 94 OVR cards can reach +5 over their OVR, and 95+ cards are uncapped','Captain and team boosts still add on top']},
  {id:11,d:'Dec 17',t:'Your profile',l:['Tap your team badge in the top left to open your profile: username, level and career stats','Stats now track passing, rushing and defense from every game you play','Set screens no longer slide under the iPhone camera']},
- {id:12,d:'Dec 17',t:'Stat Padder promo',l:['New Achievements tab in your profile: Passing yards, Rushing yards, Cards collected and Games played','Each track has 4 reward tiers, and the last tier gives a Stat Padder collectible','Trade 4 Stat Padder collectibles for the 96 OVR Stat Padder WR with +5 Agility (Sets → Players)']}
+ {id:12,d:'Dec 17',t:'Stat Padder promo',l:['New Achievements tab in your profile: Passing yards, Rushing yards, Cards collected and Games played','Each track has 4 reward tiers, and the last tier gives a Stat Padder collectible','Trade 4 Stat Padder collectibles for the 96 OVR Stat Padder WR with +5 Agility (Sets → Players)']},
+ {id:13,d:'Dec 17',t:'Stamina',l:['Max stamina is now 45 for everyone','Tap the stamina bar to refill it to full for 50 cash','Pack openings no longer slide under the iPhone camera']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
