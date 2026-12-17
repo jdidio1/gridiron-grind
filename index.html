@@ -1243,7 +1243,7 @@ nextev:()=>{const i=EV.findIndex(e=>!evDone(e));selEv=i<0?0:i;sfx('tap');draw();
 help:()=>modal(`<div class="box panel"><h3>${TTL[cur]}</h3><p style="font-size:19px">${HELP[cur]||''}</p><div class="acts"><button class="pri" data-a="close">Got it</button></div></div>`),
 mail:()=>{const can=S.day!==dkey(),nx=S.day===dkey(-1)?S.streak+1:1;
  modal(`<div class="box dkb"><h3>Inbox</h3>${can?`<div class="mail panel">${I.coin.replace('<svg','<svg width="44" height="44"')}<div class="t"><h3>Daily bonus · day ${nx}</h3><div>+${fmt(dAmt(nx))} coins, +5 cash and full stamina. Come back tomorrow to grow your streak.</div></div><button class="pri" data-a="daily">Claim</button></div>`:''}${S.season.wk>=WEEKS?`<div class="mail panel">${I.trophy.replace('<svg','<svg width="44" height="44"')}<div class="t"><h3>Season complete</h3><div>Your ${S.season.w}–${S.season.l} season bonus is waiting.</div></div><button class="pri" data-a="go" data-v="season">View</button></div>`:''}${!mailN()?'<p class="info2" style="font-size:18px">No new messages. Your next daily bonus arrives at midnight.</p>':''}<div class="acts"><button class="dark" data-a="close">Close</button></div></div>`)},
-settings:()=>modal(`<div class="box panel"><h3>Settings</h3>${window.ggAcct?ggAcct():''}<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Sound effects</div><button class="${S.snd?'blue':''}" data-a="snd">${S.snd?'On':'Off'}</button></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Move your save<br><span style="font-size:15px;color:#8d99a8">Copy a save code here, paste it in the other copy of the game.</span></div><div style="display:flex;gap:8px"><button data-a="svExp">Copy code</button><button data-a="svImp">Paste code</button></div></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Reset save<br><span style="font-size:15px;color:#8d99a8">Wipes players, coins and progress.</span></div><button data-a="reset">Reset</button></div><p style="font-size:15px;color:#8d99a8">Fan-made and inspired by 2015–16 era mobile football card games. Not affiliated with any league or publisher; every team and player is made up. Progress saves on this device, and online when you're signed in to an account.</p><div class="acts"><button class="pri" data-a="close">Done</button></div></div>`),
+settings:()=>modal(`<div class="box panel"><h3>Settings</h3>${window.ggAcct?ggAcct():''}<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Sound effects</div><button class="${S.snd?'blue':''}" data-a="snd">${S.snd?'On':'Off'}</button></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">What's new</div><button data-a="news">View</button></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Move your save<br><span style="font-size:15px;color:#8d99a8">Copy a save code here, paste it in the other copy of the game.</span></div><div style="display:flex;gap:8px"><button data-a="svExp">Copy code</button><button data-a="svImp">Paste code</button></div></div><div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Reset save<br><span style="font-size:15px;color:#8d99a8">Wipes players, coins and progress.</span></div><button data-a="reset">Reset</button></div><p style="font-size:15px;color:#8d99a8">Fan-made and inspired by 2015–16 era mobile football card games. Not affiliated with any league or publisher; every team and player is made up. Progress saves on this device, and online when you're signed in to an account.</p><div class="acts"><button class="pri" data-a="close">Done</button></div></div>`),
 snd:()=>{S.snd=!S.snd;save();A.settings();sfx('tap')},
 daily:()=>{if(S.day===dkey())return;S.streak=S.day===dkey(-1)?S.streak+1:1;S.day=dkey();const a=dAmt(S.streak);S.coins+=a;S.cash+=5;S.stam=Math.max(S.stam,maxS());sfx('coin');buzz(60);toast(`Day ${S.streak} bonus: +${fmt(a)} coins, +5 cash, full stamina`);closeM();draw()},
 ev:d=>{const e=EV[+d.i];if(S.stam<e.s)return;if(S.stam>=maxS())S.last=Date.now();S.stam-=e.s;hdr();startMatch({kind:'ev',ev:+d.i,title:e.n,oo:e.o,seq:[e.m],yl:e.yl,lim:e.lim,fg:e.fg?1:0,opp:EV.indexOf(e)%TM.length})},
@@ -2128,6 +2128,28 @@ Object.assign(A,{
 (function(){const st=document.createElement('style');st.textContent='.pwa [data-a="fullscr"]{display:none!important}html.pwa,html.pwa body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}html.pwa textarea{-webkit-user-select:text;user-select:text}';document.head.appendChild(st)})();
 
 /*/pwa*/
+/*news*/
+/* What's new (patch notes) */
+const NOTES=[
+ {id:1,d:'Dec 16',t:'Home Screen app',l:['Play full screen from your Home Screen','Screens zoomed out to fit phones better','New, cleaner auction house search']},
+ {id:2,d:'Dec 16',t:'Captain boosts',l:['Each Elite captain now gives +5 to one attribute','The Master Captain is now an HB with +5 Speed','Only Legends carry coin and XP boosts','Boosts can push an attribute past 99']},
+ {id:3,d:'Dec 16',t:'Accounts',l:['Create an account and load your team on any device','Bigger back and close buttons']},
+ {id:4,d:'Dec 16',t:'Sets and saves',l:['Finished one-time sets show a COMPLETED! stamp','Captain Masters now also returns your 8 captains','Fixed the "can\'t reach the server" error on Save now','Extra protection so your team never resets']},
+ {id:5,d:'Dec 17',t:'Online and gameplay fixes',l:['New Online tab: see who\'s playing right now','The QB stays put after you let go of the joystick','Fixed a dragged card getting stuck on screen','This What\'s new screen']}
+];
+const NLAST=NOTES[NOTES.length-1].id;
+const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
+{const st=document.createElement('style');st.textContent=`.nwbox{max-width:560px}.nwl{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,420px);overflow:auto;margin:6px 0 12px}.nwi{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}.nwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nwh b{font:700 17px Inter,system-ui,sans-serif;color:#fff}.nwh span{font:600 13px Inter,system-ui,sans-serif;color:#8a9ab5}.nwi ul{margin:6px 0 0;padding-left:20px;font:500 15px/1.45 Inter,system-ui,sans-serif;color:#c9d6ea}`;document.head.appendChild(st)}
+A.news=()=>modal(nHTML(NOTES));
+A.newsok=()=>{S.seenNote=NLAST;save();closeM()};
+function newsCheck(){if(!S||(S.seenNote||0)>=NLAST)return true;
+ if(document.getElementById('auth'))return false;
+ if($('#modal').classList.contains('on')||($('#po')&&!$('#po').hidden))return false;
+ const fresh=!S.xp&&!Object.keys(S.setd||{}).length&&(S.cards||[]).length<=60;
+ const list=S.seenNote?NOTES.filter(n=>n.id>S.seenNote):fresh?NOTES.slice(-1):NOTES.slice(-3);
+ modal(nHTML(list));return true}
+{let tries=0;const iv=setInterval(()=>{tries++;if(newsCheck()||tries>600)clearInterval(iv)},1500)}
+/*/news*/
 /*auth*/
 /* Accounts + cloud saves (Firebase Auth + Firestore over REST) */
 (function(){
