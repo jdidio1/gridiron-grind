@@ -118,6 +118,7 @@ main{max-width:1400px;margin:auto;padding:12px 10px calc(30px + env(safe-area-in
 .call small{display:block;font-size:12px;font-weight:600;color:#6b5a00;text-transform:none}
 .rws{background:#1a1d21;border:2px solid #444a50;margin:8px;border-radius:5px;padding:4px 10px;color:#fff}
 .rws h4{margin:0 0 4px;color:#7fb2ee;font-size:22px;text-transform:uppercase;text-align:center;font-weight:700}
+.evch{cursor:pointer}.evch .evar{margin-left:auto;font-size:16px;opacity:.8;transition:transform .2s}.evch.open .evar{transform:rotate(180deg)}.evod{padding:2px 0 6px 32px;font:500 13px/1.4 Inter,system-ui,sans-serif;color:#c9d6ea}.evodh{opacity:.8;margin-bottom:2px}.evodr{display:flex;gap:10px;align-items:center}.evodr b{min-width:44px}.evodr span{opacity:.85;white-space:nowrap}.evodr i{margin-left:auto;font-style:normal;font-weight:700}.evodr .tBronze{color:#d08a4f}.evodr .tSilver{color:#c9d1d9}.evodr .tGold{color:#f2c230}.evodr .tElite{color:#7fd3ff}
 .rr{display:flex;align-items:center;gap:8px;border-top:1px solid #33373c;padding:4px 0;font-size:20px;font-weight:600}
 .rr svg{width:24px;height:24px;flex:none}.rr .x{color:var(--grn);font-weight:700;width:24px;text-align:center}
 .rr .fw{margin-left:auto;background:linear-gradient(90deg,#4f93e0,#8cc0f5);color:#0d2340;clip-path:polygon(10px 0,100% 0,calc(100% - 8px) 50%,100% 100%,10px 100%,0 50%);padding:1px 14px 1px 16px;font-size:20px;display:flex;align-items:center;gap:6px;line-height:1}
@@ -1101,6 +1102,9 @@ const mailN=()=>(S.day!==dkey()?1:0)+(S.season.wk>=WEEKS?1:0)+S.unop.length;
 const evDone=e=>(S.evp[e.id]||0)>=e.ch;
 const evAvail=()=>EV.filter(e=>!evDone(e)).length;
 const evFW=e=>[Math.round(e.c*2),e.s*10];
+const EVPCH=.2,EVDROP={warm:[['Bronze',1]],rook:[['Bronze',1]],goal:[['Bronze',.9],['Silver',.1]],red:[['Bronze',.85],['Silver',.15]],blitz:[['Bronze',.7],['Silver',.29],['Gold',.01]],two:[['Bronze',.6],['Silver',.38],['Gold',.02]],champ:[['Silver',.95],['Gold',.05]],prime:[['Silver',.94],['Gold',.06]],elite:[['Silver',.88],['Gold',.12]],leg:[['Silver',.8],['Gold',.18],['Elite',.02]]};
+const evDrop=e=>EVDROP[e.id]||[['Bronze',1]];
+function evOddsHTML(e){const P=TPOOL();return `<div class="evod" id="evod" hidden><div class="evodh">${Math.round(EVPCH*100)}% chance on a full win. If you get one:</div>${evDrop(e).map(([T,w])=>{const o=P[T].map(d=>d.ovr);return `<div class="evodr"><b class="t${T}">${T}</b><span>${Math.min(...o)}–${Math.max(...o)} OVR</span><i>${+(w*100).toFixed(1)}%</i></div>`}).join('')}</div>`}
 function evDesc(e){const sp=e.yl===50?'midfield':e.yl<50?`your own ${e.yl}`:`their ${100-e.yl}`;
  return e.m==='off'?`Start at ${sp} and score a touchdown${e.lim?` in ${e.lim} plays or fewer`:''}.${e.fg?' A field goal earns half rewards.':''}${e.item?` Each win earns a ${ITEMS[e.item]} for Sets.`:''}`
   :`The opponent starts at ${e.yl>50?'your '+(100-e.yl):'their own '+e.yl}. Stop them from scoring a touchdown. Holding them to a field goal earns half rewards.`}
@@ -1113,7 +1117,7 @@ function evPanel(e){const p=S.evp[e.id]||0,fw=evFW(e),got=S.evw[e.id],can=S.stam
 <div class="rws"><h4>Challenge rewards</h4>
 <div class="rr">${I.coin}${fmt(e.c)}<span class="fw ${got?'':''}" style="${got?'opacity:.45':''}">+${fmt(fw[0])}<small>FIRST<br>WIN</small></span></div>
 <div class="rr"><span class="x">XP</span>${e.s*20}<span class="fw" style="${got?'opacity:.45':''}">+${fw[1]}<small>FIRST<br>WIN</small></span></div>
-${e.refill?`<div class="rr">${I.flame}Full stamina refill</div>`:''}<div class="rr">${e.item?I.pack.replace('<svg','<svg style="filter:invert(1)"')+ITEMS[e.item]:I.pack.replace('<svg','<svg style="filter:invert(1)"')+'Chance at a player'}</div></div></div>
+${e.refill?`<div class="rr">${I.flame}Full stamina refill</div>`:''}${e.item?`<div class="rr">${I.pack.replace('<svg','<svg style="filter:invert(1)"')+ITEMS[e.item]}</div>`:''}<div class="rr evch" data-a="evodds">${I.pack.replace('<svg','<svg style="filter:invert(1)"')}Chance at a player<span class="evar">▾</span></div>${evOddsHTML(e)}</div></div>
 <div class="evd">${evDesc(e)}${can?'':`<br><span style="color:#d4262c">Not enough stamina. It refills 1 every 3 minutes.</span><br><button class="pri" data-a="stamref" style="margin-top:8px">Refill for 50 cash</button>`}</div></div>`}
 
 /* ---------- sets ---------- */
@@ -1247,7 +1251,7 @@ function addXP(x){const b=lvl();S.xp+=x;if(lvl()>b){S.coins+=1000;S.cash+=25;S.s
 function finish(){let h='',got=null,won=false;const bo=1+boost()/100;
  if(M.kind==='ev'){const e=EV[M.ev];const g=G.mode==='off'?{td:1,fg:.5,fail:0}[G.res]:{stop:1,fg:.5,td:0}[G.res];
   let c=Math.round(e.c*g*bo),x=Math.round(e.s*(g?20:10)*bo),fw=null,it=null;
-  if(g===1){if(!S.evw[e.id]){fw=evFW(e);S.evw[e.id]=1;c+=fw[0];x+=fw[1]}S.evp[e.id]=Math.min(e.ch,(S.evp[e.id]||0)+1);if(R()<.3){got=mk(null,roll(e.o-10,e.o+3));S.cards.push(got)}}
+  if(g===1){if(!S.evw[e.id]){fw=evFW(e);S.evw[e.id]=1;c+=fw[0];x+=fw[1]}S.evp[e.id]=Math.min(e.ch,(S.evp[e.id]||0)+1);if(R()<EVPCH){got=mk(null,drawT(evDrop(e)));S.cards.push(got)}}
   if(e.item&&g>0){it=e.item;S.items[it]=(S.items[it]||0)+1}var trw=null;if(g===1){trw=e.st>=4?'trG':e.st>=3?'trS':'trB';S.items[trw]=(S.items[trw]||0)+1}
   S.coins+=c;addXP(x);won=g>0;const rf=e.refill&&g===1;if(rf){S.stam=Math.max(S.stam,maxS())}
   h=`<h3>${g===1?'Challenge complete':g?'Partial win':'Challenge failed'}</h3><div class="rwl"><span>${I.coin}+${fmt(c)}</span><span style="color:var(--grn)">XP +${x}</span>${it?`<span>${I.pack.replace('<svg','<svg style="filter:invert(1)"')}+1 ${ITEMS[it]}</span>`:''}${trw?`<span>+1 ${ITEMS[trw]}</span>`:''}${rf?`<span>${I.flame}Full stamina</span>`:''}</div>${fw?`<p class="info2">Includes first-win bonus of ${fmt(fw[0])} coins and ${fw[1]} XP.</p>`:''}${boost()?`<p class="info2">Team boost +${boost()}% applied.</p>`:''}`}
@@ -1255,7 +1259,7 @@ function finish(){let h='',got=null,won=false;const bo=1+boost()/100;
   const c=Math.round((win?250+s.wk*50:75)*bo);S.coins+=c;addXP(Math.round((win?120:50)*bo));if(win)s.w++;else s.l++;won=win;
   const champ=win&&s.wk===WEEKS-1,retry=!win&&s.wk===WEEKS-1&&!s.ctry;if(champ){S.items.bnr=(S.items.bnr||0)+1}
   s.log.unshift(`${s.wk===WEEKS-1?'Championship':'Week '+(s.wk+1)}: ${win?'W':'L'} ${M.me}–${M.them}${ot?' (OT)':''} vs ${tm.n}${champ?' · CHAMPIONS':retry?' · 1 try left':''}`);if(retry){s.ctry=1;s.l--}else s.wk++;
-  if(win&&R()<.25){got=mk(null,roll(sOvr(s.wk-1)-8,sOvr(s.wk-1)+2));S.cards.push(got)}
+  if(win&&R()<.25){got=mk(null,Math.min(83,roll(sOvr(s.wk-1)-8,sOvr(s.wk-1)+2)));S.cards.push(got)}
   h=`<h3>${champ?'Champions!':win?'Victory':'Defeat'}${ot?' in overtime':''}</h3><p class="big">${M.me}–${M.them}</p><div class="rwl"><span>${I.coin}+${fmt(c)}</span>${champ?'<span>+1 Season Banner</span>':''}</div>${retry?'<p style="font-size:20px">Not over yet! You get one more try at the Championship game.</p>':''}`;
   if(s.wk>=WEEKS){const sb=s.w*400;S.coins+=sb;h+=`<p style="font-size:20px">${champ?'You won the Championship and earned a Season Banner!':'Season over. You lost the Championship game.'}</p><p style="font-size:18px">Final record ${s.w}–${s.l} · Season bonus +${fmt(sb)} coins. A new season has started.</p>`;S.season={wk:0,w:0,l:0,log:[]}}}
  if(got)h+=`<p style="font-size:20px">Bonus player drop!</p><div style="max-width:150px">${card(got)}</div>`;
@@ -2278,11 +2282,13 @@ const NOTES=[
  {id:16,d:'Dec 17',t:'Playtest fixes',l:['Bigger top bar and profile button','The back arrow on a player in My Team now takes you back to your lineup first','Blitz Party wins now refill your stamina (up to 3 times a day)','Pack odds now show the real OVR range of each tier','Season games now cost 3 stamina','You get 2 tries at the Championship game']},
  {id:17,d:'Dec 17',t:'Fit and set covers',l:['My Team lineup and player view now fit the screen','The Back to field button is now at the top of the player view','Trophy trade-in sets show a trophy on their cover','Stat Padder, Season Dominators, Captain Masters, Legend Chase and IM GOING TO… sets have their own covers','RTTC set descriptions now show the updated OVRs']},
  {id:18,d:'Dec 17',t:'Set touch-ups',l:['Captain set covers now show each Captain\'s OVR, position and boost','Season Dominators shows a 1 of 3 Choice card as its reward','Dominant Defense slots are labeled Dominator S, DE and OT','Legend Chase now says the game has 2 Legends']},
-{id:19,d:'Dec 17',t:'Tougher Captain sets',l:['Team sets now need 10 Bronze and 10 Silver team players','Captain sets now need 5 Silver and 8 Gold team players','Team sets need 10 Bronze and 6 Silver trophies; Captain sets need 10 Gold trophies','Captain Masters moved to the Captains row']}
+{id:19,d:'Dec 17',t:'Tougher Captain sets',l:['Team sets now need 10 Bronze and 10 Silver team players','Captain sets now need 5 Silver and 8 Gold team players','Team sets need 10 Bronze and 6 Silver trophies; Captain sets need 10 Gold trophies','Captain Masters moved to the Captains row']},
+{id:20,d:'Dec 17',t:'Event player odds',l:['Tap Chance at a player on any live event to see its odds','Live events now drop mostly Bronze and Silver players, with small Gold chances on harder events','Only Legends Gauntlet has a tiny chance at an Elite player','Season wins no longer drop Elite players']}
 ];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
 {const st=document.createElement('style');st.textContent=`.nwbox{max-width:560px}.nwl{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,420px);overflow:auto;margin:6px 0 12px}.nwi{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}.nwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nwh b{font:700 17px Inter,system-ui,sans-serif;color:#fff}.nwh span{font:600 13px Inter,system-ui,sans-serif;color:#8a9ab5}.nwi ul{margin:6px 0 0;padding-left:20px;font:500 15px/1.45 Inter,system-ui,sans-serif;color:#c9d6ea}`;document.head.appendChild(st)}
+A.evodds=()=>{const o=document.getElementById('evod'),b=document.querySelector('.evch');if(!o)return;o.hidden=!o.hidden;b&&b.classList.toggle('open',!o.hidden)};
 A.news=()=>modal(nHTML(NOTES));
 A.newsok=()=>{S.seenNote=NLAST;save();closeM()};
 function newsCheck(){if(!S||(S.seenNote||0)>=NLAST)return true;
