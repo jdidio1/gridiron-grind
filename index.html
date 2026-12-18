@@ -1337,7 +1337,7 @@ buy:d=>buyPack(SHOP.find(x=>x.k===d.k),d.c),
 odds:d=>{const p=SHOP.find(x=>x.k===d.k);oddsModal(p);return;modal(`<div class="box panel"><h3>${p.n}</h3><div style="max-width:420px;margin:10px 0;border-radius:4px;overflow:hidden;aspect-ratio:16/9;position:relative">${packArt(p)}</div><p style="font-size:19px">${p.d}</p><p style="font-size:16px;color:#8d99a8">Tiers: Bronze under 60, Silver 60–69, Gold 70–79, Elite 80–89, Legend 90+.${p.lim?` Limit ${p.lim} a day.`:''}</p><div class="acts"><button class="pri" data-a="close">Close</button></div></div>`)},
 flip:d=>flip(+d.i),
 flipall:()=>{PO&&PO.cards.forEach((_,i)=>setTimeout(()=>flip(i),i*120))},
-podone:()=>{$('#po').hidden=true;PO=null;draw()},
+podone:()=>{const lg=PO&&!PO.items&&PO.cards;$('#po').hidden=true;PO=null;draw();if(lg)toast(lg.length+' card'+(lg.length>1?'s':'')+' added to My team')},
 lg:d=>{lg=d.g;draw()},
 auto:()=>{const u=new Set();['off','def','spec'].forEach(g=>SL[g].forEach((s,i)=>{const b=S.cards.filter(c=>s.p.includes(c.pos)&&!u.has(c.id)).sort((a,b)=>b.ovr-a.ovr)[0];if(b){S.lu[g][i]=b.id;u.add(b.id)}}));toast('Best lineup set');sfx('good');draw()},
 slot:d=>{const g=d.g,i=+d.i,s=SL[g][i],c=byId(S.lu[g][i]);const opts=S.cards.filter(x=>s.p.includes(x.pos)&&!inLU(x.id)).sort((a,b)=>b.ovr-a.ovr);
@@ -1567,9 +1567,9 @@ Object.assign(A,{
  openpk:()=>openPk(),
  gostored:()=>{closeM();shopTab='stored';cur='store';draw();$('#view').scrollTop=0},
  later:()=>{$('#po').hidden=true;PO=null;toast('Saved to Store → Stored packs');draw()},
- flip:d=>flip2(+d.i),
- flipall:()=>{if(PO&&PO.items)PO.items.forEach((_,i)=>setTimeout(()=>flip2(i),i*110))},
- podone:()=>{$('#po').hidden=true;PO=null;draw()},
+ flip:d=>PO&&PO.items?flip2(+d.i):flip(+d.i),
+ flipall:()=>{if(PO&&!PO.items&&PO.cards)PO.cards.forEach((_,i)=>setTimeout(()=>flip(i),i*120));if(PO&&PO.items)PO.items.forEach((_,i)=>setTimeout(()=>flip2(i),i*110))},
+ podone:()=>{const lg=PO&&!PO.items&&PO.cards;$('#po').hidden=true;PO=null;draw();if(lg)toast(lg.length+' card'+(lg.length>1?'s':'')+' added to My team')},
  pogo:d=>{$('#po').hidden=true;PO=null;cur=d.v;draw();$('#view').scrollTop=0;scrollTo(0,0)},
  unop:d=>{closeM();sealed(+d.i)},
  set:d=>{if(d.id==='sd1'&&S.sdPend>0)return domPick();const s=SETS.find(x=>x.id===d.id);if(s&&setLock(s)){toast(`Complete ${SETS.find(x=>x.id===s.after).n} first`);return}setOpen(d.id)},
@@ -1619,8 +1619,8 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('change',e=>{if(e.target.id==='flt'){filt=e.target.value;draw()}});
 /* ---------- phase 2: live, playable football ---------- */
 const FW=53.33,CX=FW/2;
-const RT={go:[[0,36]],seam:[[0,36]],slant:[[0,2.5],[-6,8],[-17,19]],curl:[[0,12],[-1,9.6]],hitch:[[0,6],[0,5]],out:[[0,7],[17,7.6]],dig:[[0,13],[-22,13.6]],post:[[0,11],[-11,31]],corner:[[0,11],[11,25]],flat:[[4,.8],[16,3]],drag:[[0,2],[-25,4.5]],swing:[[5,-1.5],[14,1.5]]};
-const RSTOP={curl:1,hitch:1};
+const RT={go:[[0,36]],seam:[[0,36]],slant:[[0,2.5],[-6,8],[-17,19]],curl:[[0,12],[-1,9.6]],hitch:[[0,6],[0,5]],out:[[0,7],[17,7.6]],dig:[[0,13],[-22,13.6]],post:[[0,11],[-11,31]],corner:[[0,11],[11,25]],flat:[[4,.8],[16,3]],drag:[[0,2],[-25,4.5]],swing:[[5,-1.5],[14,1.5]],wheel:[[5,-1],[11,3],[12,30]],comeback:[[0,15],[3,12.5]],fade:[[3,12],[6,36]],sail:[[0,11],[15,18]],cross:[[0,6],[-26,13]],shallow:[[0,1.5],[-22,3.5]],arrow:[[6,2.5],[15,4]],sit:[[0,4.5]]};
+const RSTOP={curl:1,hitch:1,comeback:1,sit:1};
 const PLAYS=[
  {n:'HB Dive',t:'run',f:'I-Form',lane:1.3},
  {n:'Power O',t:'run',f:'I-Form',lane:4.6},
@@ -1632,6 +1632,29 @@ const PLAYS=[
  {n:'Four Verticals',t:'long',f:'Shotgun',r:['go','go','seam','seam',null]},
  {n:'Post Corner',t:'long',f:'Shotgun',r:['post','corner','dig','out',null]},
  {n:'Deep Dig',t:'long',f:'Shotgun',r:['dig','post','corner','curl','flat']},
+ {n:'Inside Zone',t:'run',f:'Singleback',lane:2.4},
+ {n:'Counter',t:'run',f:'I-Form',lane:-4.6},
+ {n:'Trap',t:'run',f:'Singleback',lane:-1.4},
+ {n:'HB Draw',t:'run',f:'Shotgun',lane:.6},
+ {n:'Outside Zone',t:'run',f:'Singleback',lane:8},
+ {n:'Sweep',t:'run',f:'I-Form',lane:-12,toss:1},
+ {n:'Shotgun Pitch',t:'run',f:'Shotgun',lane:11,toss:1},
+ {n:'Stick',t:'short',f:'Shotgun',r:['out','hitch','arrow','sit','swing']},
+ {n:'Spacing',t:'short',f:'Shotgun',r:['hitch','hitch','sit','flat','swing']},
+ {n:'Smash',t:'short',f:'Singleback',r:['hitch','corner','hitch','flat','swing']},
+ {n:'Snag',t:'short',f:'Shotgun',r:['curl','arrow','corner','sit','flat']},
+ {n:'Drive',t:'short',f:'Shotgun',r:['dig','curl','shallow','flat','swing']},
+ {n:'Y-Option',t:'short',f:'Singleback',r:['go','go','slant','sit','flat']},
+ {n:'Quick Outs',t:'short',f:'Shotgun',r:['out','out','arrow','flat','swing']},
+ {n:'Shallow Cross',t:'short',f:'I-Form',r:['shallow','dig','curl','flat',null]},
+ {n:'Dagger',t:'long',f:'Shotgun',r:['dig','go','seam','curl','flat']},
+ {n:'Flood',t:'long',f:'Singleback',r:['go','fade','sail','arrow','swing']},
+ {n:'Y-Cross',t:'long',f:'Shotgun',r:['post','go','dig','cross','flat']},
+ {n:'Seattle',t:'long',f:'Shotgun',r:['go','seam','post','seam',null]},
+ {n:'Comebacks',t:'long',f:'Singleback',r:['comeback','comeback','seam','curl','swing']},
+ {n:'HB Wheel',t:'long',f:'Shotgun',r:['post','dig','curl','cross','wheel']},
+ {n:'Mills',t:'long',f:'I-Form',r:['post','dig','post','curl',null]},
+ {n:'Hail Mary',t:'long',f:'Shotgun',r:['fade','fade','go','seam',null]},
  {n:'Field Goal',t:'spec',f:'Kick'}];
 const PT={run:'Run',short:'Short pass',long:'Long pass',spec:'Special teams'};
 const DCALLS=[{n:'Run Stop',k:'run',d:'Stack the box, crash the run'},{n:'Man Press',k:'man',d:'Tight man-to-man'},{n:'Cover 2',k:'c2',d:'Two deep safeties, flats covered'},{n:'Cover 3',k:'c3',d:'Three deep zones, no big plays'},{n:'Blitz',k:'blitz',d:'Send 6, get home fast'}];
@@ -2060,7 +2083,7 @@ Object.assign(A,{
  lvtab:d=>{LV.tab=d.t;LV.cat=null;lvHud()},
  lvcat:d=>{LV.cat=d.c||null;if(!d.c)LV.cat=null;lvHud()},
  lvp:d=>{const pl=PLAYS[+d.i];if(pl.t==='spec'){if(G.yl>=55&&M.fg!==0)lvKick(true);return}lvStartPlay(pl,aiDefK())},
- lvd:d=>{lvStartPlay(aiPlay().t==='spec'?PLAYS[ri(0,9)]:aiPlay(),d.k)},
+ lvd:d=>{lvStartPlay(aiPlay().t==='spec'?PLAYS[ri(0,PLAYS.length-2)]:aiPlay(),d.k)},
  lvsnap:()=>{if(LV&&LV.st==='pre'&&!LV.snapReq){LV.snapReq=true;sfx('tap')}},lvchg:()=>{if(LV&&LV.st==='pre')lvToCall()},
  lvskill:()=>{if(LV&&Date.now()-(LV._pd||0)<700)return;lvSkill()},lvsw:()=>{if(LV&&Date.now()-(LV._pd||0)<700)return;lvSwitch()},lvkick:()=>kickTap(),
  lvpause:()=>{if(!LV||LV.st==='end')return;LV.paused=!LV.paused;LV.joy=null;lvHud()},
@@ -2340,13 +2363,13 @@ const PN=[
  {t:'g',n:'Blizzard Wall',m:'def',o:68,yl:75,rw:{flk:20}},
  {t:'p',n:'Supply Drop',cost:{flk:40},rw:{pack:1}},
  {t:'g',n:'Glacier Pass',m:'off',o:72,yl:25,rw:{imed:2}},
- {t:'p',n:'Frost Forge',cost:{imed:3},rw:{r:83}},
+ {t:'p',n:'Frost Forge',cost:{imed:2},rw:{r:83}},
  {t:'g',n:'Snow Squall',m:'def',o:75,yl:70,rw:{flk:30}},
  {t:'g',n:'Arctic Air',m:'off',o:78,yl:25,rw:{imed:2}},
  {t:'p',n:'Polar Vault',cost:{flk:80,imed:2},rw:{r:86}},
  {t:'g',n:'Polar Night',m:'def',o:81,yl:75,rw:{flk:50}},
  {t:'g',n:'Ice Fortress',m:'off',o:84,yl:25,rw:{imed:3}},
- {t:'p',n:'The North Pole',cost:{flk:100,imed:4},rw:{r:88}}];
+ {t:'p',n:'The North Pole',cost:{flk:100,imed:3},rw:{r:88}}];
 const PSTAM=4;
 const polAt=()=>S.polN||0;
 const prwTxt=w=>[w.flk?w.flk+' Flakes':'',w.imed?w.imed+' Ice Medal'+(w.imed>1?'s':''):'',w.r?`Random ${w.r} OVR Polar Rush player`:'',w.pack?'Polar Rush pack':''].filter(Boolean).join(' + ');
@@ -2468,7 +2491,8 @@ const NOTES=[
 {id:25,d:'Dec 17',t:'Every player has a unique name',l:['All players now have their own last name, so no two cards share a name','Your cards keep their stats and overall, only base player names changed (promo players keep their names)']},
 {id:26,d:'Dec 17',t:'Polar Rush is here',l:['New winter promo: Polar Rush, with white and ice-blue cards (limited time, ends Jan 4)','Earn Flakes from the Polar Rush snow event, the Polar Rush pack, the North Pole climb and 5 a day from your daily bonus','Polar Rush tab in the menu: climb the North Pole one stop at a time with snow games and Flake/Ice Medal exchanges','Polar Rush sets live in Sets → Events: Flake Exchange, Player Exchange and Polar Master','The Polar Rush pack has a 33% shot at a bonus Polar Rush player','Trade Flakes for Polar Rush players, then climb the ladder: 81s → 83 → 86 → 88 → 90 → 93 SS (+3 team Strength)','Upgrade the 93 SS to a 96 SS (+5 team Strength) with all 14 Polar Rush 83s, 86s, 88s and 90s']},
 {id:27,d:'Dec 17',t:'Fixes',l:['Fixed achievement Claim buttons that some players could not tap','Polar Rush player exchanges no longer give back the players you turn in, and the 81s, 83s, 86s and 88s exchanges are now repeatable','Getting the 96 OVR SS is now a real grind']},
-{id:28,d:'Dec 17',t:'North Pole climb upgrades',l:['Defense stops on the North Pole now count a field goal as a win: only a touchdown fails','New stop screen shows exactly what you need, what you have and what you get','Ice Medal counts are front and center, and short exchanges show in red','Leaving a stop or a game keeps you at the same spot on the climb']}];
+{id:28,d:'Dec 17',t:'North Pole climb upgrades',l:['Defense stops on the North Pole now count a field goal as a win: only a touchdown fails','New stop screen shows exactly what you need, what you have and what you get','Ice Medal counts are front and center, and short exchanges show in red','Leaving a stop or a game keeps you at the same spot on the climb']},
+{id:29,d:'Dec 18',t:'Bigger playbook and Polar fixes',l:['Playbook grows to 11 runs, 11 short passes and 11 long passes: Inside Zone, Counter, Stick, Smash, Snag, Dagger, Flood, Y-Cross, Hail Mary and more','Supply Drop cards from Polar Rush wins now flip, and you see where they went','The North Pole climb now gives enough Ice Medals to reach every stop']}];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
 {const st=document.createElement('style');st.textContent=`.nwbox{max-width:560px}.nwl{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,420px);overflow:auto;margin:6px 0 12px}.nwi{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}.nwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nwh b{font:700 17px Inter,system-ui,sans-serif;color:#fff}.nwh span{font:600 13px Inter,system-ui,sans-serif;color:#8a9ab5}.nwi ul{margin:6px 0 0;padding-left:20px;font:500 15px/1.45 Inter,system-ui,sans-serif;color:#c9d6ea}`;document.head.appendChild(st)}
