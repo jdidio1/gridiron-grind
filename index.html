@@ -1021,7 +1021,7 @@ const DRW=(w,n=3)=>Array.from({length:n},()=>drawT(w));
 const mkP=pid=>{const d=DBM.get(pid);return {id:S.nid++,pid:d.pid,n:d.n,pos:d.pos,ovr:d.ovr,t:d.t,num:d.num,...(d.cap?{cap:1}:{}),...(d.pr?{pr:d.pr}:{})}};
 function genAH(){return Array.from({length:10},()=>{const c=mk(null,roll(52,88));return{c,p:clampP(c,fair(c)*(0.75+R()*0.65))}})}
 function fresh(){S={coins:2500,cash:50,stam:20,last:Date.now(),xp:0,cards:[],lu:{off:[],def:[],spec:[]},season:{wk:0,w:0,l:0,log:[]},ah:[],my:[],nid:1,snd:true,day:'',streak:0};
- for(const g in SL)SL[g].forEach(s=>{const c=mk(s.p[0],ri(46,56));S.cards.push(c);S.lu[g].push(c.id)});
+ {const seen=new Set();for(const g in SL)SL[g].forEach(s=>{let c,n=0;do{c=mk(s.p[0],ri(46,56))}while(c.pid!==undefined&&seen.has(c.pid)&&n++<30);seen.add(c.pid);S.cards.push(c);S.lu[g].push(c.id)})}
  for(let i=0;i<5;i++)S.cards.push(mk(null,ri(42,55)));
  S.ah=genAH();fix()}
 function fix(){const d={cash:50,snd:true,day:'',streak:0,items:{},evd:'',evp:{},evw:{},buys:{d:'',c:{}},setd:{},mk2:[],myA:[],unop:[]};for(const k in d)if(S[k]===undefined||S[k]===null)S[k]=d[k];if(S.my&&S.my.length){S.my.forEach(l=>S.cards.push(l.c));S.my=[]}}
@@ -1443,7 +1443,7 @@ week:()=>{const s=S.season;if(s.wk>=WEEKS){draw();return}if(S.stam<SSTAM){toast(
 newseason:()=>{S.coins+=S.season.w*400;sfx('coin');toast(`+${fmt(S.season.w*400)} season bonus`);S.season={wk:0,w:0,l:0,log:[]};closeM();draw()},
 call:d=>call(d.c),
 fg:()=>{if(G.done)return;const ok=R()<kp(G.yl,1);G.log.unshift({t:`${100-G.yl+17}-yd field goal… ${ok?'GOOD':'NO GOOD'}`,c:ok?'good':'bad'});G.fl={t:ok?'It\'s good!':'No good',c:ok?'great':'bad'};endP(ok?'fg':'fail')},
-next:()=>{if(G.mode==='off')M.me+=ptsOf();else M.them+=ptsOf();if(M.timed){M.runB=0;M.nyl=(G.res==='fail'||G.res==='stop')&&!/HALFTIME|END OF GAME|OUT OF PLAYS/.test(G.why||'')&&typeof G.yl==='number'?Math.max(1,Math.min(99,Math.round(100-G.yl))):null;if(M.clock<=0&&!M.qd){if(M.q===2||M.q>=4)M.qd=1;else{M.q++;M.clock=120}}if(M.qd){M.qd=0;M.nyl=null;if(M.q>=4){finish();return}M.q=3;M.clock=120;M.to={me:2,them:2};M.seq.push('def')}else M.seq.push(G.mode==='off'?'def':'off');M.i++;sfx('hike');newPoss();return}M.i++;if(M.i<M.seq.length){sfx('hike');newPoss()}else finish()},
+next:()=>{if(G.mode==='off')M.me+=ptsOf();else M.them+=ptsOf();if(G.res==='safety'){if(G.mode==='off')M.them+=2;else M.me+=2}if(M.timed){M.runB=0;M.nyl=(G.res==='fail'||G.res==='stop')&&!/HALFTIME|END OF GAME|OUT OF PLAYS/.test(G.why||'')&&typeof G.yl==='number'?Math.max(1,Math.min(99,Math.round(100-G.yl))):null;if(M.clock<=0&&!M.qd){if(M.q===2||M.q>=4)M.qd=1;else{M.q++;M.clock=120}}if(M.qd){M.qd=0;M.nyl=null;if(M.q>=4){finish();return}M.q=3;M.clock=120;M.to={me:2,them:2};M.seq.push('def')}else M.seq.push(G.mode==='off'?'def':'off');M.i++;sfx('hike');newPoss();return}M.i++;if(M.i<M.seq.length){sfx('hike');newPoss()}else finish()},
 close:()=>{closeM();draw()},
 settab:d=>{setTab=d.t;draw()},shoptab:d=>{shopTab=d.t;draw()},teamtab:d=>{teamTab=d.t;draw()},
 set:d=>{const s=SETS.find(x=>x.id===d.id),st=setStat(s);
@@ -1837,7 +1837,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lname=c=>{const p=c.n.split(' ');return p.length>1?p[0][0]+'. '+p.slice(1).join(' '):c.n};
 const bluish=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return b>r&&b>g};
 
+const OREL={LB:['LB','MLB','DE','S'],MLB:['MLB','LB'],S:['S','CB'],CB:['CB','S'],DE:['DE','DT','LB'],DT:['DT','DE'],OT:['OT','OG'],OG:['OG','OT','C'],C:['C','OG'],WR:['WR','TE'],TE:['TE','WR'],HB:['HB','WR'],QB:['QB'],K:['K']};
 function oppCard(role,i){const rn=srand(M.opp*977+i*131+7),pos=RPOS[role];
+ if(!M.oR)M.oR={};let dp=M.oR[role];
+ if(dp===undefined){const used=new Set(Object.values(M.oR).filter(Boolean).map(d=>d.pid)),tp=DB.filter(d=>d.t===M.opp&&!d.pr&&!d.cap&&d.pid<1000&&!used.has(d.pid)).sort((a,b)=>b.ovr-a.ovr||a.pid-b.pid),rel=(OREL[pos]||[pos]);
+  dp=null;for(const q of rel){dp=tp.find(d=>d.pos===q);if(dp)break}M.oR[role]=dp}
+ if(dp)return {id:900000+M.opp*100+i,n:dp.n,num:dp.num,pos,ovr:clamp(Math.round(M.oo+rn()*8-4),40,99),t:M.opp};
  return {id:900000+M.opp*100+i,n:FN[Math.floor(rn()*FN.length)]+' '+LN[Math.floor(rn()*LN.length)],pos,ovr:clamp(Math.round(M.oo+rn()*8-4),40,99),t:M.opp}}
 function myCard(g,i,role){return byId(S.lu[g][i])||{id:800000+i,n:'Practice Squad',pos:RPOS[role],ovr:45}}
 function offForm(pl,y0){const sg=pl.f==='Shotgun',ib=pl.f==='I-Form',fg=pl.t==='spec';
@@ -1868,8 +1873,8 @@ function liveBegin(){closeM();const el=$('#live');el.hidden=false;
  LV.tab='sug';LV.cat=null;
  lvLine(PLAYS[off?4:0],off?'c3':'man');lvToCall()}
 function lvLine(pl,dk){const L=LV,y0=G.yl,f=offForm(pl,y0),d=defForm(dk,y0);L.y0=y0;
- L.O.forEach(p=>{const q=f[p.role];Object.assign(p,{x:q[0],y:q[1],vx:0,vy:0,eng:null,bt:null,stun:0,dive:0,juke:-9,slow:0,route:null,hist:[],tk:0,free:0,sh:0})});
- L.D.forEach(p=>{const q=d[p.role];Object.assign(p,{x:q[0],y:q[1],vx:0,vy:0,eng:null,bt:null,stun:0,dive:0,juke:-9,slow:0,hist:[],tk:0,free:0,sh:0})});
+ L.O.forEach(p=>{const q=f[p.role];Object.assign(p,{brk:0,rcd:0,x:q[0],y:q[1],vx:0,vy:0,eng:null,bt:null,stun:0,dive:0,juke:-9,slow:0,route:null,hist:[],tk:0,free:0,sh:0})});
+ L.D.forEach(p=>{const q=d[p.role];Object.assign(p,{rcd:0,x:q[0],y:q[1],vx:0,vy:0,eng:null,bt:null,stun:0,dive:0,juke:-9,slow:0,hist:[],tk:0,free:0,sh:0})});
  const ox=pl.t==='spec'||G.tryK||G.two?0:(G.hx||0);if(ox)[...L.O,...L.D].forEach(p=>{p.x=clamp(p.x+ox,1.5,FW-1.5)});
  L.K.x=CX+.4;L.K.y=y0-9.7;L.ball={st:'held',h:pl.t==='spec'?L.R.C:L.R.C,x:CX+ox,y:y0,z:.3};
  L.cam.x=CX+ox;L.cam.y=y0+2}
@@ -1889,6 +1894,7 @@ function lvStartPlay(pl,dk){const L=LV,y0=G.yl;L.qbPo=undefined;L.qbRd=undefined
  L.st='pre';L.pre=0;L.snapReq=false;lvHud();sfx('tap')}
 
 /* ---------- AI helpers ---------- */
+var PSHED=1.9;
 function moveV(p,dvx,dvy,dt){const ax=dvx-p.vx,ay=dvy-p.vy,al=Math.hypot(ax,ay),mx=p.acc*dt;if(al>mx){p.vx+=ax/al*mx;p.vy+=ay/al*mx}else{p.vx=dvx;p.vy=dvy}}
 function steer(p,tx,ty,k,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);let ms=p.spd*k*(p.slow>0?.55:1);
  if(d<.05)return moveV(p,0,0,dt);const s=Math.min(ms,d*5);moveV(p,dx/d*s,dy/d*s,dt)}
@@ -1945,8 +1951,8 @@ function blockAI(p,dt){const L=LV;let d=p.bt;if(d&&(d.eng&&d.eng!==p||d.free>0||
  if(!d){let best=null,bd=L.pass?5.5:7;for(const q of L.D){if(q.eng||q.free>0||q.stun>0)continue;const dd=dst(p,q);if(dd<bd&&(!L.pass||q.as.r||q.y<L.y0+2.5)){bd=dd;best=q}}p.bt=d=best}
  if(!d){if(L.pass)return steer(p,pr.x+(p.x-CX)*.5,pr.y+2.2,.5,dt);return steer(p,p.x,p.y+3,.5,dt)}
  const gx=pr.x-d.x,gy=pr.y-d.y,gl=Math.hypot(gx,gy)||1;steer(p,d.x+gx/gl*.9,d.y+gy/gl*.9,1,dt);
- if(dst(p,d)<1.05&&!d.eng&&d.free<=0){p.eng=d;d.eng=p;d.sh=0;const bk=p.g(L.pass?'Pass block':'Run block'),sh=d.g('Block shedding'),r=Math.max(.45,Math.min(2,bk/Math.max(30,sh)));
-  d.shT=(L.pass?1.3:1.8)*r*r*(.6+R()*.8)*(['WR1','WR2','WR3'].includes(p.role)?.55:1);sfx('tap')}}
+ if(dst(p,d)<1.05&&!d.eng&&d.free<=0){p.eng=d;d.eng=p;d.sh=0;const bk=p.g(L.pass?'Pass block':'Run block'),sh=d.g('Block shedding')*.6+Math.max(d.g('Power move'),d.g('Finesse move'))*.4,r=clamp(bk/Math.max(30,sh),.75,1.4);
+  d.shT=(L.pass?PSHED:1.7)*r*(.55+R()*.9)*(['WR1','WR2','WR3'].includes(p.role)?.55:1);sfx('tap')}}
 
 function defAI(d,dt){const L=LV,b=L.ball,car=carrier();let gx=d.x,gy=d.y,k=1;
  const ev=L.evt!==null&&L.t>L.evt+d.rt;
@@ -1970,7 +1976,11 @@ function jukeQ(p){return clamp((p.g('Juke move')*.6+p.g('Elusiveness')*.4-50)/45
 function lvJuke(p,side){if(p.juke>-(p.jcd||.6))return false;const q=jukeQ(p);p.jq=q;p.jcd=.6+.9*(1-q);
  if(R()<.4*(1-q)){p.juke=0;p.jx=undefined;p.slow=.45+.3*(1-q);p.vx*=.5;p.vy*=.5;return false}
  p.juke=.3+.2*q;const l=Math.hypot(p.vx,p.vy)||1;p.jx=(-p.vy/l)*side;p.jy=(p.vx/l)*side;if(Math.abs(p.vx)+Math.abs(p.vy)<.5){p.jx=side;p.jy=0}p.vx+=p.jx*(3+3.5*q);p.vy=Math.max(p.vy*.7,1);return true}
-function lvSkill(){const L=LV;if(!L||L.st!=='play')return;const c=L.ctrl;
+function lvRush(c){const L=LV,o=c.eng;if((c.rcd||0)>L.t)return;c.rcd=L.t+.9;const pm=c.g('Power move'),fm=c.g('Finesse move'),mv=pm>=fm?'BULL RUSH':R()<.5?'SWIM MOVE':'SPIN MOVE',bk=o.g(L.pass?'Pass block':'Run block');
+ const ch=clamp(.5+(Math.max(pm,fm)-bk)/110+(c.sh/Math.max(.3,c.shT))*.25,.25,.85);L.idle=0;
+ if(R()<ch){c.eng=null;o.eng=null;o.bt=null;o.stun=mv==='BULL RUSH'?.5:.25;c.free=1.4;const q=carrier()||L.QB,dx=q.x-c.x,dy=q.y-c.y,l=Math.hypot(dx,dy)||1;c.vx=dx/l*c.spd;c.vy=dy/l*c.spd;sfx('flip');banner(mv+'!','great',.6)}
+ else{c.sh=Math.max(0,c.sh-.3);sfx('bad');banner('STONED','bad',.5)}}
+function lvSkill(){const L=LV;if(!L||L.st!=='play')return;const c=L.ctrl;if(G.mode!=='off'&&c&&c.eng){lvRush(c);return}
  if(G.mode==='off'){const car=carrier();if(car&&car===c&&c.juke<=-(c.jcd||.6)){const [jx]=joyVec();const ok=lvJuke(c,jx?Math.sign(jx):(R()<.5?1:-1));sfx(ok?'flip':'bad');banner(ok?'JUKE!':'STUMBLE',ok?'good':'bad',.5)}}
  else if(c&&c.dive<=0&&c.stun<=0){c.dive=.42;const car=carrier();let dx=c.vx,dy=c.vy;if(car){dx=car.x-c.x;dy=car.y-c.y}const l=Math.hypot(dx,dy)||1;c.vx=dx/l*11;c.vy=dy/l*11;L.idle=0;sfx('flip')}}
 function lvSwat(){const L=LV;if(!L||G.mode==='off'||L.st!=='play')return;const c=L.ctrl,b=L.ball;if(!c||c.stun>0)return;
@@ -2008,13 +2018,14 @@ function arrive(){const L=LV,b=L.ball;
  L.catchTxt=`${qb} pass to ${r.nm}`;L.rcvP=r;giveBall(r);r.caught=1;if(G.mode==='off')banner('CATCH!','good',.6)}
 function tackles(){const L=LV,c=carrier();if(!c)return;
  let near=0;for(const d of L.D)if(!d.eng&&d.stun<=0&&dst(d,c)<2.2)near++;
- for(const d of L.D){if(d.eng||d.stun>0||d.tk>0)continue;const rg=d.dive>0?1.75:.95;if(dst(d,c)>rg)continue;d.tk=.6;
-  const qb=c===L.QB&&!L.scr;let p=.66+(d.g('Tackle')-(qb?40:c.g('Elusiveness')))/115+(near-1)*.09+(d.dive>0?.15:0)-(c.juke>0?.12+.32*(c.jq||0):0)-(c.str-d.str)/260+(qb?.22:0);
-  if(d.as.r&&qb&&d.eng===null)p+=.1;p=clamp(p,.12,.96);
+ for(const d of L.D){const ew=!!d.eng;if(d.stun>0||d.tk>0||(ew&&!(isRunner(c)&&c!==L.QB)))continue;const rg=ew?.8:d.dive>0?1.75:.95;if(dst(d,c)>rg)continue;d.tk=ew?.9:.6;
+  const qb=c===L.QB&&!L.scr;const fx=d.x-c.x,fy=d.y-c.y,fl=Math.hypot(fx,fy)||1,cv=Math.hypot(c.vx,c.vy)||1,face=(c.vx*fx+c.vy*fy)/(fl*cv);
+  let p=.6+(d.g('Tackle')-(qb?40:c.g('Elusiveness')))/170+(near-1)*.11+(d.dive>0?.2:0)-(c.juke>0?.12+.3*(c.jq||0):0)-(c.str-d.str)/320+(qb?.22:0)+(face>.5?.08:face<-.3?-.06:0)+(d===L.ctrl&&G.mode!=='off'?.1:0)+(c.brk||0)*.12;
+  if(d.as.r&&qb&&d.eng===null)p+=.1;p=clamp(p,.25,.96);if(ew)p*=.35;
   if(R()<p){L.tkl=d;sfx('tap');lvTone('hit');buzz(60);
    if(!qb&&R()<.012*(100-c.g('Carrying'))/30){L.ball={st:'held',h:d,x:d.x,y:d.y,z:1};return endPlay({k:'fum',y:Math.round(c.y-L.y0),to:1,t:`${c.nm} FUMBLES, recovered by ${d.nm}`})}
    const yd=Math.round(c.y+(c.vy>1?.5:0)-L.y0);return endPlay(qb?{k:'sack',y:Math.min(0,yd),t:`${c.nm} sacked by ${d.nm} for ${Math.min(0,yd)}`,by:d}:{k:L.catchTxt?'catch':'run',y:yd,by:d})}
-  d.stun=d.dive>0?.9:.75;d.dive=0;c.slow=.22;if(c.side==='O'&&G.mode==='off'&&c===L.ctrl)banner('BROKE A TACKLE','good',.7)}}
+  if(ew){c.slow=.2;continue}d.stun=d.dive>0?.9:.75;d.dive=0;c.slow=.3;c.brk=(c.brk||0)+1;if(c.side==='O'&&G.mode==='off'&&c===L.ctrl)banner('BROKE A TACKLE','good',.7)}}
 function endPlay(r){const L=LV;if(L.st!=='play')return;L.st='post';L.pt=0;
  const c=carrier();if((r.k==='run'||r.k==='catch')&&!r.t){const who=c?c.nm:'';r.t=r.k==='catch'?`${L.catchTxt} for ${r.y} yards`:`${who} rush for ${r.y} yards`;if(r.by)r.t+=` (${r.by.nm})`}
  if(r.k==='oob')r.t=(L.catchTxt?`${L.catchTxt} for ${r.y} yards`:`${c.nm} rush for ${r.y} yards`)+', out of bounds';
@@ -2028,8 +2039,9 @@ function endPlay(r){const L=LV;if(L.st!=='play')return;L.st='post';L.pt=0;
 function lvRecord(r){const L=LV,dr=M.pbp[M.pbp.length-1];dr.rows.push({dd:dn(),n:L.play.n,t:PT[L.play.t],x:r.t,s:G.yl,y:r.to?0:r.y,c:r.to?'to':r.k==='td'?'td':r.y>0?'up':'dn'})}
 
 /* ---------- result → downs ---------- */
-function lvApply(r){const L=LV,off=G.mode==='off';if(!L.sim&&!r.to&&r.k!=='inc'&&r.k!=='td'){const bc=typeof carrier==='function'?carrier():null,bx=bc?bc.x:L.ball&&L.ball.x;if(typeof bx==='number')G.hx=clamp(bx-CX,-3.08,3.08)}else if(L.sim)G.hx=0;if(G.two){G.two=0;G.xp=(!r.to&&G.yl+r.y>=100)?2:0;return tryDone()}G.plays++;if(M.timed){const st=r.to||r.k==='inc'||r.k==='oob'||r.k==='int'||r.k==='fum'||r.k==='td';if(L.sim)M.clock=Math.max(0,M.clock-ri(4,7));M.runB=st?0:ri(8,13);if(L.sim||M.clock-M.runB<=0){M.clock=Math.max(0,M.clock-M.runB);M.runB=0}M.clock=Math.max(0,M.clock);aiTO()}else M.clock=Math.max(0,M.clock-ri(18,38));
+function lvApply(r){const L=LV,off=G.mode==='off';if(!L.sim&&!r.to&&r.k!=='inc'&&r.k!=='td'){const bc=typeof carrier==='function'?carrier():null,bx=bc?bc.x:L.ball&&L.ball.x;if(typeof bx==='number')G.hx=clamp(bx-CX,-3.08,3.08)}else if(L.sim)G.hx=0;if(G.two){G.two=0;G.xp=(!r.to&&G.yl+r.y>=100)?2:0;return tryDone()}G.plays++;if(M.timed){const st=r.to||r.k==='inc'||r.k==='oob'||r.k==='int'||r.k==='fum'||r.k==='td';if(L.sim)M.clock=Math.max(0,M.clock-ri(4,7));M.runB=st?0:ri(8,13);if(L.sim){M.clock=Math.max(0,M.clock-M.runB);M.runB=0}M.clock=Math.max(0,M.clock);aiTO()}else M.clock=Math.max(0,M.clock-ri(18,38));
  if(r.to)return lvEnd(off?'fail':'stop');
+ if(M.timed&&!L.sim&&G.yl+r.y<=0){G.yl=1;lvRow('SAFETY',off?'to':'td');return lvEnd('safety','SAFETY')}
  G.yl=Math.max(1,G.yl+r.y);
  if(G.yl>=100){G.yl=100;return lvEnd('td')}
  let b=null;
@@ -2086,9 +2098,9 @@ function kickDone(){const L=LV,k=L.kk,off=G.mode==='off';L.st='post2';if(G.tryK)
 
 /* ---------- update loop ---------- */
 function lvStep(dt){const L=LV;
- if(M.timed&&!L.sim&&!G.two&&!G.tryK){if(L.st==='play'&&M.clock>0){M.clock=Math.max(0,M.clock-dt);ckUp()}else if(M.runB>0&&(L.st==='call'||L.st==='pre')){const d=Math.min(M.runB,dt*2.5);M.runB-=d;M.clock=Math.max(0,M.clock-d);ckUp()}}
+ if(M.timed&&!L.sim&&!G.two&&!G.tryK){if(L.st==='play'&&M.clock>0){M.clock=Math.max(0,M.clock-dt);ckUp()}else if(M.runB>0&&(L.st==='call'||L.st==='pre')){const d=Math.min(M.runB,dt*2.5);M.runB-=d;M.clock=Math.max(0,M.clock-d);ckUp();if(M.clock<=0){M.runB=0;if(!qEnd()){lvToCall()}return}}}
  if(L.st==='pre'&&G.mode==='def'&&L.ctrl){const p=L.ctrl,[jx,jy]=joyVec();if(jx||jy){L.idle=0;dirMove(p,jx,jy,.55,dt)}else moveV(p,0,0,dt);p.x=clamp(p.x+p.vx*dt,.7,FW-.7);p.y=Math.max(L.y0+1.2,p.y+p.vy*dt);if(p.y===L.y0+1.2)p.vy=Math.max(0,p.vy);p.ph+=Math.hypot(p.vx,p.vy)*dt*2.6}
- if(L.st==='pre'){L.pre+=dt;if(G.mode==='off'?(L.snapReq&&L.pre>.35):L.pre>(L.preT??=2.6+R()*1.2)){L.st='play';if(M.timed&&M.runB>0&&!G.two){M.clock=Math.max(0,M.clock-M.runB);M.runB=0}L.ball={st:'held',h:L.QB,x:L.QB.x,y:L.QB.y,z:1.1};lvTone('hike');sfx('hike');lvHud()}return}
+ if(L.st==='pre'){L.pre+=dt;if(G.mode==='off'?(L.snapReq&&L.pre>.35):L.pre>(L.preT??=2.6+R()*1.2)){if(M.timed&&M.runB>0&&!G.two&&!G.tryK&&M.clock-M.runB<=0){M.clock=0;M.runB=0;ckUp();if(!qEnd())lvToCall();return}L.st='play';if(M.timed&&M.runB>0&&!G.two){M.clock=Math.max(0,M.clock-M.runB);M.runB=0}L.ball={st:'held',h:L.QB,x:L.QB.x,y:L.QB.y,z:1.1};lvTone('hike');sfx('hike');lvHud()}return}
  if(L.st==='kick'){const k=L.kk;k.t+=dt;if(k.ph==='aim')k.a=Math.sin(k.t*2.7)*.95;else if(k.ph==='pow'){const q=(k.t/1.25)%2;k.p=q<1?q:2-q}else if(k.ph==='auto'){k.wait-=dt;if(k.wait<=0)lvLaunch()}
   else if(k.ph==='fly'){ballStep();if(L.t-L.ball.t0>=L.ball.T)kickDone()}
   L.t+=dt;$('#lvkm')&&kmDraw();return}
@@ -2102,7 +2114,7 @@ function lvStep(dt){const L=LV;
  if(L.play.t==='run'&&!L.handed&&!L.play.toss&&car0===L.QB&&L.t>.45&&dst(L.QB,L.R.HB)<1.5)giveBall(L.R.HB);
  for(const p of L.O)offAI(p,dt);for(const d of L.D)defAI(d,dt);
  for(const p of L.O){if(!p.eng)continue;const d=p.eng;d.sh+=dt;if(d.sh>=d.shT||d.stun>0){d.eng=null;p.eng=null;p.bt=null;d.free=L.pass?1.6:1.1;continue}
-  let gx=(d.gx??d.x)-d.x,gy=(d.gy??d.y)-d.y;const gl=Math.hypot(gx,gy)||1;gx/=gl;gy/=gl;const k=clamp(1+(d.str-p.str)/55,.3,1.9)*(L.pass?.13:.2);
+  let gx=(d.gx??d.x)-d.x,gy=(d.gy??d.y)-d.y;if(d===L.ctrl&&G.mode!=='off'){const [ux,uy]=joyVec();if(ux||uy){gx=ux;gy=uy;d.sh+=dt*.5}}const gl=Math.hypot(gx,gy)||1;gx/=gl;gy/=gl;const k=clamp(1+(d.str-p.str)/55,.3,1.9)*(L.pass?.13:.2);
   d.vx=gx*d.spd*k;d.vy=gy*d.spd*k;if(!L.pass)d.vy-=.6*clamp(1+(p.str-d.str)/50,.3,1.8);p.vx=d.vx;p.vy=d.vy;p.x+=(d.x-gx*.85-p.x)*.25;p.y+=(d.y-gy*.85-p.y)*.25}
  for(const p of all){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p!==carrier()){if(p.x<.7){p.x=.7;p.vx=Math.max(0,p.vx)}else if(p.x>FW-.7){p.x=FW-.7;p.vx=Math.min(0,p.vx)}if(p.y>109.4){p.y=109.4;p.vy=Math.min(0,p.vy)}}const sp=Math.hypot(p.vx,p.vy);p.ph+=sp*dt*2.6}
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];if(a.eng===b||b.eng===a)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<.62&&d>0){const o=(.62-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;b.x+=ux*o;b.y+=uy*o}}
@@ -2198,6 +2210,7 @@ function banner(t,c,d){const L=LV,el=$('#lvban');if(!el)return;L.bnr={t};el.clas
 function ckTxt(){const c=Math.max(0,Math.ceil(M.clock-1e-6));return Math.floor(c/60)+':'+String(c%60).padStart(2,'0')}
 function ckUp(){const e=document.getElementById('lvck');if(e){const s=ckTxt();if(e.textContent!==s)e.textContent=s}}
 function ptsOf(){return G.res==='td'?6+(G.xp||0):(PTS[G.res]||0)}
+function safetyPts(){return G.res==='safety'?2:0}
 function sbHTML(){const off=G.mode==='off',t=TM[M.opp],q=M.kind==='season'?(M.timed?['1ST','2ND','3RD','4TH'][M.q-1]||'OT':['1ST','2ND','3RD','4TH'][M.i]||'OT'):'EVENT',ckS=ckTxt();
  const add=(G.done||G.two||G.tryK)?ptsOf():0,me=M.me+(off?add:0),th=M.them+(off?0:add);
  const tos=n=>`<i class="to">${'<b></b>'.repeat(n)}</i>`;
@@ -2232,13 +2245,13 @@ function pcFoot(){const a=Math.max(0,G.yl-15),b=a+40,ps=y=>((y-a)/40*100).toFixe
 function kmHTML(){const k=LV.kk;return `<div class="lkm" id="lvkm" data-a="lvkick"><div class="kl">${k.mine?(k.ph==='aim'?'Tap to set your aim':k.ph==='pow'?'Tap to set the power':''):'They line up the kick'}</div><div class="aimb"><i class="win" style="left:${50-k.tol*50}%;width:${k.tol*100}%"></i><b class="ndl"></b></div><div class="powb"><i class="need" style="left:${Math.min(98,k.dist/(k.maxD*1.04)*100)}%"></i><i class="fil"></i></div><div class="kd">${k.dist} yards · max ${Math.round(k.maxD*1.04)}</div></div>`}
 function kmDraw(){const k=LV.kk,el=$('#lvkm');if(!el||!k)return;el.querySelector('.ndl').style.left=(50+k.a*50)+'%';el.querySelector('.fil').style.width=(k.p*100)+'%';const kl=el.querySelector('.kl');const t=k.mine?(k.ph==='aim'?'Tap to set your aim':k.ph==='pow'?'Tap to set the power':''):'They line up the kick';if(kl.textContent!==t)kl.textContent=t}
 function lvHud(){const L=LV,el=$('#lvh');if(!el||!L)return;const off=G.mode==='off';let h=`<div class="ltop">${sbHTML()}<button class="lpz" data-a="lvpause" aria-label="Pause">II</button></div><div class="lban" id="lvban"></div>`;
- if(L.paused)h+=`<div class="lmenu"><h2>Paused</h2><button class="pri" data-a="lvres">Resume</button>${L.st==='call'?'<button data-a="lvsim">Sim this drive</button>':''}<p>${off?'Drag on the left side to move. Tap a numbered receiver to throw. Skill move jukes defenders.':'Drag to move your defender. Dive to tackle from range. Switch grabs the defender closest to the ball, or the one your joystick points at.'}</p></div>`;
+ if(L.paused)h+=`<div class="lmenu"><h2>Paused</h2><button class="pri" data-a="lvres">Resume</button>${L.st==='call'?'<button data-a="lvsim">Sim this drive</button>':''}<p>${off?'Drag on the left side to move. Tap a numbered receiver to throw. Skill move jukes defenders.':'Drag to move your defender. Dive to tackle from range. When a blocker has you, push the joystick and tap Dive / Rush for a pass-rush move. Switch grabs the defender closest to the ball, or the one your joystick points at.'}</p></div>`;
  else if(L.st==='call'){h+=pcHTML();if(M.timed)h+=`<button class="lto" data-a="lvto" ${M.to.me&&M.runB?'':'disabled'}>Timeout (${M.to.me})</button>`}
  else if(L.st==='end'){const g=off===(G.res==='td'||G.res==='fg')||G.res==='stop';h+=`<div class="lend ${g?'w':''}"><h2>${({td:'Touchdown',fg:'Field goal',stop:'Defense holds',fail:'Drive over'})[G.res]}</h2><p>${G.res==='td'&&M.timed?(off?(G.xp===undefined?'Touchdown! +6. Kick the extra point or go for 2.':`Touchdown! +${6+(G.xp||0)}`):`They score a touchdown (+${6+(G.xp||0)})`):RMSG[G.mode][G.res]}</p>${G.res==='td'&&off&&G.xp===undefined?`<div class="ltry"><button class="pri" data-a="lvpat">Kick extra point</button><button class="dark" data-a="lv2pt">Go for 2</button></div>`:`<button class="pri" data-a="next">${(M.timed?!(M.qd&&M.q>=4):M.i+1<M.seq.length)?(M.qd?'Start second half':'Next possession'):'See result'}</button>`}</div>`}
  else if(L.st==='kick'&&L.kk&&L.kk.ph!=='fly')h+=kmHTML();
  else if(L.st==='pre'&&off){h+=`<div class="lbtn"><button class="snap" data-a="lvsnap">Snap</button></div><button class="lchg" data-a="lvchg">‹ Change play</button><div class="lhint">Tap SNAP (or press Space) to hike the ball</div><div class="lset">${esc(L.play.n)}</div>`}
- else if(L.st==='play'||L.st==='pre'){h+=`<div class="lbtn">${off?'<button class="sk" data-a="lvskill">Skill<br>move</button>':'<button class="sw" data-a="lvsw">Switch</button><button class="sw st" data-a="lvswat">Swat<br>/ Pick</button><button class="sk" data-a="lvskill">Dive</button>'}</div>
-  <div class="lhint">${off?(L.play.t==='run'?'Drag the left side to run · Skill move to juke':'Tap a numbered receiver to throw · Drag to move'):'Drag to move · Dive to tackle · Swat/Pick on throws · Switch'}</div>`;if(L.st==='pre')h+=`<div class="lset">${esc(off?L.play.n:DCALLS.find(d=>d.k===L.dk).n)}</div>`}
+ else if(L.st==='play'||L.st==='pre'){h+=`<div class="lbtn">${off?'<button class="sk" data-a="lvskill">Skill<br>move</button>':'<button class="sw" data-a="lvsw">Switch</button><button class="sw st" data-a="lvswat">Swat<br>/ Pick</button><button class="sk" data-a="lvskill">Dive<br>/ Rush</button>'}</div>
+  <div class="lhint">${off?(L.play.t==='run'?'Drag the left side to run · Skill move to juke':'Tap a numbered receiver to throw · Drag to move'):(L.ctrl&&L.ctrl.eng?'Blocked: push the stick + tap Dive / Rush to beat him':'Drag to move · Dive to tackle · Swat/Pick on throws · Switch')}</div>`;if(L.st==='pre')h+=`<div class="lset">${esc(off?L.play.n:DCALLS.find(d=>d.k===L.dk).n)}</div>`}
  el.innerHTML=h}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#lvh [data-a=lvskill],#lvh [data-a=lvsw],#lvh [data-a=lvsnap],#lvh [data-a=lvswat]');if(!el||!LV)return;e.preventDefault();LV._pd=Date.now();const k=el.dataset.a;if(k==='lvskill')lvSkill();else if(k==='lvsw')lvSwitch();else if(k==='lvswat')lvSwat();else A.lvsnap();el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),140)},true);
 function lvBind(){const c=$('#lvc');lvResize();addEventListener('resize',lvResize);
@@ -2275,7 +2288,7 @@ Object.assign(A,{
  lvpat:()=>{if(!LV||LV.st!=='end'||G.res!=='td'||G.xp!==undefined)return;G.tryK=1;G.done=false;G.yl=85;lvKick(true)},
  lv2pt:()=>{if(!LV||LV.st!=='end'||G.res!=='td'||G.xp!==undefined)return;G.two=1;G.two2=1;G.done=false;G.yl=98;G.prev=98;G.down=1;G.togo=2;lvToCall();banner('2-POINT TRY','good',1.2)},
  lvswat:()=>{if(LV&&Date.now()-(LV._pd||0)<700)return;lvSwat()},
- lvto:()=>{if(!LV||LV.st!=='call'||!M.timed||M.to.me<1)return;if(!M.runB){toast('The clock is already stopped');return}M.runB=0;M.to.me--;lvRow('Timeout — you');banner('TIMEOUT','good',1.2);lvHud()}});
+ lvto:()=>{if(!LV||(LV.st!=='call'&&LV.st!=='pre')||!M.timed||M.to.me<1)return;if(!M.runB){toast('The clock is already stopped');return}M.runB=0;M.to.me--;lvRow('Timeout — you');banner('TIMEOUT','good',1.2);lvHud()}});
 ['lvtab','lvcat','lvp','lvd','lvpause','lvres','lvsim','lvchg','lvto'].forEach(k=>TAPS.add(k));
 // AI defense picks: if the AI offense needs a kick on 4th down it goes for it in lvd
 const _lvd=A.lvd;A.lvd=d=>{if(G.down===4&&G.yl>=62&&M.fg!==0&&G.togo>2){lvKick(false);return}_lvd(d)};
@@ -2861,7 +2874,8 @@ const NOTES=[
 {id:44,d:'Dec 19',t:'Playtest fixes',l:['Road to the Championship gives up to 3 RTTC collectibles a day, then coins and XP only','Autograph players are worth more on the auction house (85 about 120k, 88 about 400k, 89 about 1.25M)','Helmets no longer get cut off on lineup cards','Fix screen now fully reloads the screen (your progress is saved first)','The Home Screen app no longer forces sideways mode while opening, which caused a squished sideways screen on some phones','Reveal all now follows the cards as they flip, and a Skip animation button flips everything at once','Reveal all and Skip leave your glowing and shaking big pulls face down so you can flip them yourself','Pack tells: orange glow for 84-89, yellow glow and shake for 90+','Pulling a 90+ player plays a full-screen celebration themed to its promo']},
 {id:45,d:'Dec 20',t:'The Gauntlet',l:['New promo: The Gauntlet (side menu). Win 10 games in a row with 1 key a day. One loss ends the run','Halfway reward: 2 Pro packs. Conquer all 10: Gauntlet Trophy + Elite pack','Trade Gauntlet Trophies in Sets → Collections: 1 = Pro pack, 5 = Elite pack, 10 = 3 Elite packs, 15 = 3 players 87-88, 25 = a Gauntlet Boss (93 CB, 92 K or 93 S)','90+ pack pulls now glow bright purple','Polar Rush packs always include at least 1 Gold','Defense: your play\'s zones, man assignments and blitzes show on the field before the snap','Defense: a grey ring marks the ball carrier','90+ pack pulls shake harder and keep a purple glow after you flip them']},
 {id:46,d:'Dec 20',t:'Fixes',l:['Gauntlet: your key now lasts the whole run, so you keep playing until you lose','Everyone whose Gauntlet run was ended by the bug gets a fresh key','Plays now start on the hash mark where the last play ended (left, middle or right), like real football']},{id:47,d:'Dec 20',t:'Field position',l:['After a turnover on downs, interception, fumble or missed field goal, the next drive starts where the ball changed hands (not back at the 25)','The ball is never spotted outside the hash marks','Player stats: tap a player in your lineup, then Stats to see his games, yards, catches, tackles and more','Fixed the game screen not filling the whole screen on some iPhones']},{id:48,d:'Dec 21',t:'Rewards and fixes',l:['Auction search results now stay on your filters (tier, position, price)','A player can no longer show up in two lineup spots','Coin rewards have new art and a big "+N Coins" popup when you claim them','Stat achievement coin rewards are now a random 5K–50K','New Coin exchange in Sets → Upgrades: 10 Silver trophies for 1K–100K coins','Polar Rush event now gives 15 Flakes a win, and the North Pole gives double Flakes','The North Pole Supply Drop pack always has a Gold player','Events pay 50% more coins, and season games pay about double','Packs cost less with slightly better odds: Pro 6,500, Gold 32,000, Premium 40,000, Elite 65,000, Pro bundle 39,000, Polar Rush 35,000','Stat achievements take longer to finish (the Stat Padder WR is a big reward)','Passing is a bit easier: defenders break up and pick off fewer of your throws']},{id:49,d:'Dec 21',t:'Longer North Pole climb',l:['The Polar Rush North Pole climb now has 30 stops with tougher games','The free 86 is now at stop 25 and the 88 at the very top (stop 30)','Your climb progress carries over to the new map','Pack odds: the close button is now at the top']},
- {id:50,d:'Dec 21',t:'Polar Rush achievements',l:['New Polar Rush tab in your profile achievements: games, yards, touchdowns and tackles by Polar Rush players earn Flakes and Ice Medals','Finish all 4 tracks for Polar Completionist: a free 88 OVR Polar Rush player','Your 5th Polar Rush event win each day gives an Ice Medal','The North Pole climb gives fewer Ice Medals and more Flakes and Polar Rush packs','Everyone starts the new North Pole climb from the bottom. You keep your Flakes, Ice Medals and players']}];
+ {id:50,d:'Dec 21',t:'Polar Rush achievements',l:['New Polar Rush tab in your profile achievements: games, yards, touchdowns and tackles by Polar Rush players earn Flakes and Ice Medals','Finish all 4 tracks for Polar Completionist: a free 88 OVR Polar Rush player','Your 5th Polar Rush event win each day gives an Ice Medal','The North Pole climb gives fewer Ice Medals and more Flakes and Polar Rush packs','Everyone starts the new North Pole climb from the bottom. You keep your Flakes, Ice Medals and players']},
+ {id:51,d:'Dec 21',t:'Gameplay: less predetermined',l:['Pass rush: when a blocker has you, push the stick toward the QB and tap Dive / Rush for a bull rush, swim or spin move','Ratings still matter, but blocking and tackling swing less on them','Tackling: meeting the runner head-on, diving, gang tackles and the player you control all help more. Each broken tackle makes the next one easier','Blocked defenders can arm-tackle a runner going right past them','Timeouts now save the end of a half, and safeties count for 2 points','Opponents use their real team rosters','Fixed a "Couldn\'t save (401)" error: an expired sign-in now refreshes, or asks you to sign in again']}];
 const NLAST=NOTES[NOTES.length-1].id;
 const nHTML=list=>`<div class="box panel nwbox"><h3>What's new</h3><div class="nwl">${list.slice().reverse().map(n=>`<div class="nwi"><div class="nwh"><b>${esc(n.t)}</b><span>${n.d}</span></div><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div><div class="acts"><button class="pri" data-a="newsok">Got it</button></div></div>`;
 {const st=document.createElement('style');st.textContent=`.nwbox{max-width:560px}.nwl{display:flex;flex-direction:column;gap:10px;max-height:min(60vh,420px);overflow:auto;margin:6px 0 12px}.nwi{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}.nwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.nwh b{font:700 17px Inter,system-ui,sans-serif;color:#fff}.nwh span{font:600 13px Inter,system-ui,sans-serif;color:#8a9ab5}.nwi ul{margin:6px 0 0;padding-left:20px;font:500 15px/1.45 Inter,system-ui,sans-serif;color:#c9d6ea}`;document.head.appendChild(st)}
@@ -2891,23 +2905,25 @@ const em=u=>u.toLowerCase()+'@'+DOM;
 const ERR={EMAIL_EXISTS:'That username is taken.',EMAIL_NOT_FOUND:'No account with that username.',INVALID_PASSWORD:'Wrong password.',INVALID_LOGIN_CREDENTIALS:'Wrong username or password.',USER_DISABLED:'This account is disabled.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a minute and try again.',WEAK_PASSWORD:'Password needs at least 6 characters.',API:'Server setup problem. Tell the developer.',OPERATION_NOT_ALLOWED:'Sign-ups are switched off on the server.'};
 async function idt(path,body){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
  if(!r.ok){const c=((j.error&&j.error.message)||'').split(' ')[0].split(':')[0];throw new Error(ERR[c]||'Sign in failed ('+(c||r.status)+').')}return j}
-async function token(){const a=getA();if(!a)throw new Error('signed out');if(Date.now()<a.exp-60000)return a.idToken;
+async function token(force){const a=getA();if(!a)throw new Error('signed out');if(!force&&Date.now()<a.exp-60000&&a.exp-Date.now()<3700000)return a.idToken;
  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
  if(!r.ok){if(r.status===400||r.status===401||r.status===403)throw new Error('session');throw new Error('refresh '+r.status)}const j=await r.json();a.idToken=j.id_token;a.refresh=j.refresh_token;a.exp=Date.now()+(+j.expires_in)*1000;setA(a);return a.idToken}
+/* fetch with auth; on 401 refresh the token once and retry (expired/clock-skewed token) */
+async function afetch(u,o){o=o||{};const go=async f=>fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+await token(f)}});let r=await go(false);if(r.status===401)r=await go(true);return r}
 const DOC=uid=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/saves/${uid}`;
 async function zip(str){const cs=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const u=new Uint8Array(await new Response(cs).arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(b)}
 async function unzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-async function pull(){const a=getA(),r=await fetch(DOC(a.uid),{headers:{Authorization:'Bearer '+await token()}});if(r.status===404)return null;if(!r.ok)throw new Error('load '+r.status);
+async function pull(){const a=getA(),r=await afetch(DOC(a.uid),{});if(r.status===404)return null;if(!r.ok)throw new Error('load '+r.status);
  const f=(await r.json()).fields||{};return f.data?{json:await unzip(f.data.stringValue),t:+(f.t&&f.t.integerValue||0)}:null}
 let busy=false,dirty=false,last=0;
 let lastErr='';
 async function push1(keep){const a=getA();if(!a)return false;const j=localStorage.getItem(KEY)||JSON.stringify(S);
  if(isFresh(j)&&a.prog){const c=await pull();if(c&&!isFresh(c.json)){takeCloud(c,a.uid);toast('Restored your team from the cloud');setTimeout(()=>location.reload(),600);return true}}
  const ts=Date.now(),body=JSON.stringify({fields:{data:{stringValue:await zip(j)},t:{integerValue:String(ts)},name:{stringValue:a.name}}});
- const r=await fetch(DOC(a.uid),{method:'PATCH',keepalive:!!keep&&body.length<60000,cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body});
+ const r=await afetch(DOC(a.uid),{method:'PATCH',keepalive:!!keep&&body.length<60000,cache:'no-store',headers:{'Content-Type':'application/json'},body});
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('save '+r.status+(m?' '+m:''))}last=Date.now();const b=getA();if(b){b.synced=ts;if(!isFresh(j)){b.prog=1;localStorage.removeItem('gg-reset')}setA(b)}localStorage.setItem('gg-lo',a.uid);return true}
 async function push(keep){if(!getA())return false;while(busy)await new Promise(r=>setTimeout(r,150));busy=true;dirty=false;
- try{for(let i=0;i<3;i++){try{await push1(keep&&i===0);lastErr='';return true}catch(e){lastErr=e.message||String(e);if(/save 4(0[013])/.test(lastErr)&&i>0)break;await new Promise(r=>setTimeout(r,600*(i+1)))}}dirty=true;return false}finally{busy=false}}
+ try{for(let i=0;i<3;i++){try{await push1(keep&&i===0);lastErr='';return true}catch(e){lastErr=e.message||String(e);if(lastErr==='session'||/save 4(0[013])/.test(lastErr)&&i>0)break;await new Promise(r=>setTimeout(r,600*(i+1)))}}dirty=true;return false}finally{busy=false}}
 addEventListener('online',()=>{if(enabled&&dirty&&getA())push()});
 window.ggCloud=()=>{if(!enabled||!getA())return;dirty=true;localStorage.setItem('gg-lt',Date.now())};
 const localT=()=>+(localStorage.getItem('gg-lt')||0);
@@ -2967,7 +2983,7 @@ window.ggAcct=()=>{if(!enabled)return '';const a=getA();
  return `<div class="row" style="padding:12px 0;margin:0"><div class="t" style="font-size:20px">Account<br><span style="font-size:15px;color:#8d99a8">${a?`Signed in as <b style="color:#fff">${esc(a.name)}</b>. Progress saves online automatically.${a.synced?' Last online save: '+new Date(a.synced).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':''}`:'Not signed in.'}</span></div>${a?'<button data-a="acSync">Save now</button><button data-a="acOut">Sign out</button>':'<button class="blue" data-a="acIn">Sign in</button>'}</div>`};
 Object.assign(A,{
  acIn:()=>{closeM();mode='in';gate('',true)},
- acSync:async()=>{save();toast('Saving…');const ok=await push();toast(ok?'Saved online':navigator.onLine===false?"You're offline. It will save when you're back online.":"Couldn't save ("+lastErr.slice(0,60)+"). Will retry.")},
+ acSync:async()=>{save();toast('Saving…');const ok=await push();if(!ok&&lastErr==='session'){toast('Your sign-in expired. Sign in again to keep saving online.');closeM();mode='in';gate('Your sign-in expired. Please sign in again. Your progress on this phone is kept.',true);return}toast(ok?'Saved online':navigator.onLine===false?"You're offline. It will save when you're back online.":"Couldn't save ("+lastErr.slice(0,60)+"). Will retry.")},
  acOut:async()=>{save();toast('Saving…');const ok=await push();if(!ok&&!confirm("Couldn't save online. Sign out anyway? Recent progress on this device will be lost."))return;
   setA(null);localStorage.removeItem(KEY);location.reload()}
 });
@@ -2978,10 +2994,10 @@ const PRE=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/database
 const ON={list:null,err:'',busy:false,at:0};let beatT=0;
 async function beat(){const a=getA();if(!enabled||!a||document.visibilityState==='hidden'||navigator.onLine===false)return;
  try{let o=0;try{o=team()}catch(e){}
-  await fetch(PRE+'/'+a.uid,{method:'PATCH',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({fields:{name:{stringValue:a.name},ovr:{integerValue:String(o|0)},t:{integerValue:String(Date.now())}}})});beatT=Date.now()}catch(e){}}
+  await afetch(PRE+'/'+a.uid,{method:'PATCH',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{name:{stringValue:a.name},ovr:{integerValue:String(o|0)},t:{integerValue:String(Date.now())}}})});beatT=Date.now()}catch(e){}}
 setInterval(beat,60000);addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-beatT>20000){beat();if(cur==='online')onLoad()}});
 async function onLoad(){if(!enabled||!getA()||ON.busy)return;ON.busy=true;ON.err='';
- try{const out=[];let pt='';for(let i=0;i<10;i++){const r=await fetch(PRE+'?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''),{cache:'no-store',headers:{Authorization:'Bearer '+await token()}});
+ try{const out=[];let pt='';for(let i=0;i<10;i++){const r=await afetch(PRE+'?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''),{cache:'no-store'});
    if(!r.ok)throw new Error(r.status===403?'perm':'net');const j=await r.json();for(const d of j.documents||[]){const f=d.fields||{};out.push({uid:d.name.split('/').pop(),n:(f.name&&f.name.stringValue)||'Player',o:+(f.ovr&&f.ovr.integerValue||0),t:+(f.t&&f.t.integerValue||0)})}
    pt=j.nextPageToken;if(!pt)break}
   ON.list=out;ON.at=Date.now()}catch(e){ON.err=e.message==='perm'?'The online list is waiting on a server setting. Ask the developer to update the database rules.':'Could not reach the server. Check your connection and tap Refresh.'}
